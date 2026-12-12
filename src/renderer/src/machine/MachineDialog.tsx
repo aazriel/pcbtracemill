@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react'
-import { Check } from 'lucide-react'
+import { Check, Search, X } from 'lucide-react'
 import type { MachineProfile, PostProcessorId } from '@core/model/types'
-import { MACHINE_PRESETS, createCustomMachine, validateMachine } from '@core/machines'
+import { MACHINE_PRESETS, createCustomMachine, machineMatches, validateMachine } from '@core/machines'
 import { Button } from '@renderer/components/ui/button'
 import { Dialog } from '@renderer/components/ui/dialog'
 import { AddMachineCard, MachineCard } from './MachineCard'
 import { MachineDetail } from './MachineDetail'
 import { useCustomMachines } from './customMachines'
 import { cn } from '@renderer/lib/utils'
+import { ControllerIcon } from './MachineArt'
 
 /** "Which control program do you use?" filter: the quickest way to the right G-code dialect. */
 const CONTROLLER_FILTERS: { id: PostProcessorId | 'all'; label: string; hint?: string }[] = [
@@ -45,7 +46,11 @@ export function MachineDialog({
 
   const all = useMemo(() => [...MACHINE_PRESETS, ...custom], [custom])
   const [ctl, setCtl] = useState<PostProcessorId | 'all'>('all')
-  const shown = (m: MachineProfile): boolean => ctl === 'all' || m.postProcessor === ctl
+  const [query, setQuery] = useState('')
+  const shown = (m: MachineProfile): boolean =>
+    (ctl === 'all' || m.postProcessor === ctl) && machineMatches(m, query)
+  const presetsShown = MACHINE_PRESETS.filter(shown)
+  const customShown = custom.filter(shown)
   const selected = all.find((m) => m.id === selectedId) ?? all[0]
   const errors = useMemo(() => validateMachine(selected), [selected])
 
@@ -116,6 +121,29 @@ export function MachineDialog({
         className="grid h-[min(66vh,700px)] grid-cols-[minmax(0,1fr)_minmax(0,480px)] gap-4"
       >
         <div className="min-h-0 overflow-y-auto pr-1">
+          <label className="relative mb-3 block">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
+            <input
+              type="text"
+              value={query}
+              autoFocus
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search your machine: 3018, Shapeoko, LongMill, 6040…"
+              aria-label="Search machines by name"
+              data-testid="machine-search"
+              className="h-9 w-full rounded-md border border-slate-700 bg-slate-950 pl-8 pr-8 text-sm text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+            />
+            {query && (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => setQuery('')}
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:text-slate-100"
+              >
+                <X className="size-4" />
+              </button>
+            )}
+          </label>
           <div className="mb-3 flex flex-col gap-1.5" data-testid="machine-filter">
             <span className="text-xs font-medium text-slate-300">Which program controls your machine?</span>
             <div className="flex flex-wrap gap-1.5">
@@ -128,12 +156,17 @@ export function MachineDialog({
                   data-testid={`machine-filter-${f.id}`}
                   onClick={() => setCtl(f.id)}
                   className={cn(
-                    'rounded-full border px-2.5 py-0.5 text-xs transition-colors',
+                    'inline-flex items-center gap-1.5 rounded-full border py-0.5 pl-1 pr-2.5 text-xs transition-colors',
                     ctl === f.id
                       ? 'border-sky-400 bg-sky-500/20 text-sky-100'
                       : 'border-slate-700 text-slate-300 hover:border-slate-500 hover:text-slate-100'
                   )}
                 >
+                  {f.id === 'all' ? (
+                    <span className="pl-1.5" />
+                  ) : (
+                    <ControllerIcon post={f.id} className="size-[18px]" />
+                  )}
                   {f.label}
                 </button>
               ))}
@@ -145,10 +178,20 @@ export function MachineDialog({
             )}
           </div>
           <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            Built-in machines
+            Built-in machines ({presetsShown.length})
           </h3>
+          {presetsShown.length === 0 && (
+            <p
+              className="mb-2 rounded-lg border border-slate-800 p-3 text-xs text-slate-400"
+              data-testid="machine-none"
+            >
+              No built-in machine matches. Pick the closest machine of the same kind and control program and
+              use
+              <span className="text-slate-200"> Duplicate &amp; customise</span>, or add your own below.
+            </p>
+          )}
           <div className="flex flex-col gap-2">
-            {MACHINE_PRESETS.filter(shown).map((m) => (
+            {presetsShown.map((m) => (
               <MachineCard
                 key={m.id}
                 machine={m}
@@ -162,7 +205,7 @@ export function MachineDialog({
             Your machines
           </h3>
           <div className="flex flex-col gap-2">
-            {custom.filter(shown).map((m) => (
+            {customShown.map((m) => (
               <MachineCard
                 key={m.id}
                 machine={m}

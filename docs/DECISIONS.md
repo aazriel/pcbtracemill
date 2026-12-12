@@ -199,3 +199,12 @@ drill only travelled between holes. Files that drill with `G81`/`G83` now say in
 cannot run them, and the Export screen shows the output format prominently, with the control programs it
 works with, the ones it does not, and a Change machine button.
 
+## D-046 Machine catalogue, search and control-program icons
+
+People know their machine's name better than its control program. `src/core/machines/catalog.ts` adds
+named hobby machines (Genmitsu, Shapeoko, LongMill, Nomad, X-Carve, LEAD, 3040/6040/6090 Mach3 routers…)
+as built-in presets. Each takes all settings from a tested base preset and only changes name, description
+and the maker's nominal work area, so no untested feeds or dialect settings are introduced. The chooser
+has a search box (name, maker, nicknames, control software such as "candle") and filter buttons per control
+program. Machine pictures come from `machineKind()`. Control programs are shown with our own coloured
+monogram icons, not the programs' logos (trademarks, and their licences do not fit an MIT project).

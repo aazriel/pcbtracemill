@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { MACHINE_FIELD_HELP, MACHINE_PRESETS, createCustomMachine, validateMachine } from '@core/machines'
+import {
+  MACHINE_FIELD_HELP,
+  MACHINE_PRESETS,
+  createCustomMachine,
+  machineKind,
+  machineMatches,
+  validateMachine
+} from '@core/machines'
 
 describe('machine presets', () => {
   it('are valid, built-in and uniquely identified', () => {
@@ -45,5 +52,33 @@ describe('machine presets', () => {
   it('has help for every field', () => {
     for (const k of Object.keys(MACHINE_PRESETS[0]))
       expect(MACHINE_FIELD_HELP[k as keyof typeof MACHINE_FIELD_HELP]).toBeDefined()
+  })
+})
+
+describe('machine catalogue and search', () => {
+  const find = (q: string): string[] => MACHINE_PRESETS.filter((m) => machineMatches(m, q)).map((m) => m.id)
+  it('lists named machines on top of the base presets', () => {
+    expect(MACHINE_PRESETS.length).toBeGreaterThanOrEqual(25)
+    const nomad = MACHINE_PRESETS.find((m) => m.id === 'cat-carbide-nomad-3')!
+    expect(nomad.postProcessor).toBe('grbl')
+    expect(nomad.workArea).toEqual({ x: 203, y: 203, z: 76 })
+    expect(machineKind(nomad)).toBe('enclosed')
+  })
+  it('finds machines by name, maker, nickname and control program', () => {
+    expect(find('shapeoko')).toEqual(expect.arrayContaining(['preset-shapeoko-4', 'cat-shapeoko-4-xl']))
+    expect(find('3018pro')).toContain('cat-genmitsu-3018-pro')
+    expect(find('VEVOR')).toEqual(['cat-vevor-3018'])
+    expect(find('6040')).toContain('cat-china-6040')
+    const candle = find('candle')
+    expect(candle.length).toBeGreaterThan(5)
+    for (const id of candle) expect(MACHINE_PRESETS.find((m) => m.id === id)!.postProcessor).toBe('grbl')
+    expect(find('')).toHaveLength(MACHINE_PRESETS.length)
+    expect(find('no such machine xyz')).toEqual([])
+  })
+  it("guesses the kind of the user's own machines", () => {
+    const small = { ...createCustomMachine(), workArea: { x: 200, y: 150, z: 40 } }
+    expect(machineKind(small)).toBe('desktop')
+    expect(machineKind({ ...small, workArea: { x: 800, y: 800, z: 90 } })).toBe('router')
+    expect(machineKind({ ...small, supportsToolChange: true })).toBe('atc')
   })
 })

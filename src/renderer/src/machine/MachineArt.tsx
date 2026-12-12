@@ -1,28 +1,10 @@
 /** Small line drawings of machine kinds and coloured control-program badges, so people recognise their machine. */
 import type { MachineProfile, PostProcessorId } from '@core/model/types'
+import { machineKind, type MachineKind } from '@core/machines'
 import { cn } from '@renderer/lib/utils'
 
-export type MachineShape = 'router' | 'desktop' | 'enclosed' | 'atc'
-
-const PRESET_SHAPE: Record<string, MachineShape> = {
-  'preset-mach3-router': 'router',
-  'preset-grbl-3018': 'desktop',
-  'preset-genmitsu-3018-prover': 'desktop',
-  'preset-sienci-longmill-mk2': 'router',
-  'preset-shapeoko-4': 'router',
-  'preset-desktop-pcb-mill': 'enclosed',
-  'preset-linuxcnc-router': 'router',
-  'preset-desktop-atc': 'atc',
-  'preset-generic': 'router'
-}
-
-/** Built-in machines have a fixed drawing; the user's own machines are guessed from size and tool changer. */
-export function machineShape(m: MachineProfile): MachineShape {
-  const preset = PRESET_SHAPE[m.id]
-  if (preset) return preset
-  if (m.supportsToolChange) return 'atc'
-  return m.workArea.x <= 320 && m.workArea.y <= 220 ? 'desktop' : 'router'
-}
+export type MachineShape = MachineKind
+const machineShape = machineKind
 
 const SHAPE_LABEL: Record<MachineShape, string> = {
   router: 'Gantry router',
@@ -245,6 +227,41 @@ export function MachineArt({
   )
 }
 
+/** Our own small icon per control program (not the programs' logos), same colours as the badges. */
+const CONTROLLER_ICON: Record<PostProcessorId, { fill: string; text: string; size: number }> = {
+  mach3: { fill: '#2563eb', text: 'M3', size: 8.5 },
+  grbl: { fill: '#16a34a', text: 'grbl', size: 6.6 },
+  linuxcnc: { fill: '#ea580c', text: 'LC', size: 8.5 },
+  generic: { fill: '#64748b', text: 'NC', size: 8.5 }
+}
+
+export function ControllerIcon({
+  post,
+  className
+}: {
+  post: PostProcessorId
+  className?: string
+}): React.JSX.Element {
+  const c = CONTROLLER_ICON[post] ?? CONTROLLER_ICON.generic
+  return (
+    <svg viewBox="0 0 20 20" className={cn('size-4 shrink-0', className)} aria-hidden="true">
+      <rect width="20" height="20" rx="4.5" fill={c.fill} />
+      <text
+        x="10"
+        y="10.2"
+        textAnchor="middle"
+        dominantBaseline="middle"
+        fontSize={c.size}
+        fontWeight="800"
+        fontFamily="system-ui, sans-serif"
+        fill="#fff"
+      >
+        {c.text}
+      </text>
+    </svg>
+  )
+}
+
 /** Distinct colour per control program, so "Mach3 file on a GRBL machine" stands out. */
 const CONTROLLER_STYLE: Record<PostProcessorId, { label: string; cls: string }> = {
   mach3: { label: 'Mach3 / Mach4', cls: 'border-sky-400/50 bg-sky-400/15 text-sky-200' },
@@ -265,11 +282,12 @@ export function ControllerBadge({
     <span
       data-testid="controller-badge"
       className={cn(
-        'inline-flex shrink-0 items-center rounded border px-1.5 text-[10px] font-semibold leading-4',
+        'inline-flex shrink-0 items-center rounded border py-px pl-1.5 pr-1.5 text-[10px] font-semibold leading-4',
         s.cls,
         className
       )}
     >
+      <ControllerIcon post={post} className="-ml-1 mr-1 size-3.5" />
       {s.label}
     </span>
   )

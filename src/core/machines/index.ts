@@ -7,8 +7,11 @@
  * start / end of a job, `toolChangeZ` the height the spindle rises to for a (manual) tool change.
  */
 import type { MachineProfile } from '../model/types'
+import { buildCatalog } from './catalog'
 
-export const MACHINE_PRESETS: MachineProfile[] = [
+export { machineKind, machineMatches, type MachineKind } from './catalog'
+
+const BASE_PRESETS: MachineProfile[] = [
   {
     id: 'preset-mach3-router',
     name: 'Generic Mach3 router',
@@ -282,6 +285,9 @@ export const MACHINE_PRESETS: MachineProfile[] = [
 ]
 
 /** The preset used for new projects. */
+/** The base presets followed by the catalogue of named hobby machines built on them. */
+export const MACHINE_PRESETS: MachineProfile[] = [...BASE_PRESETS, ...buildCatalog(BASE_PRESETS)]
+
 export const DEFAULT_MACHINE_ID = 'preset-mach3-router'
 
 let idCounter = 0

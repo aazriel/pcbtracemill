@@ -21,7 +21,7 @@ import { ProbeDialog } from '@renderer/heightmap/ProbeDialog'
 import { TouchPointMap } from '@renderer/heightmap/TouchPointMap'
 import { PROBE_CFG_SETTINGS_KEY, useAutoLevel } from '@renderer/heightmap/state'
 import { MachineDialog } from '@renderer/machine/MachineDialog'
-import { MachineArt } from '@renderer/machine/MachineArt'
+import { ControllerIcon, MachineArt } from '@renderer/machine/MachineArt'
 
 const POST_LABELS: Record<string, string> = {
   mach3: 'Mach3 / Mach4',
@@ -82,11 +82,14 @@ function MachineSummary(): React.JSX.Element | null {
         <div className="flex items-center gap-2.5">
           <MachineArt machine={machine} className="h-14 w-20 shrink-0 rounded-md bg-slate-700/60 p-1" />
           <div className="min-w-0">
-            <div
-              className="text-base font-bold leading-tight text-slate-50"
-              data-testid="export-target-format"
-            >
-              {format}
+            <div className="flex items-center gap-1.5">
+              <ControllerIcon post={machine.postProcessor} className="size-5" />
+              <span
+                className="text-base font-bold leading-tight text-slate-50"
+                data-testid="export-target-format"
+              >
+                {format}
+              </span>
             </div>
             <div className="truncate text-[11px] text-slate-400" title={machine.name}>
               {machine.name}
