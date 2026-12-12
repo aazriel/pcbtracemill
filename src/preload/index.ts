@@ -25,6 +25,13 @@ const api: TraceMillApi & { pathForFile(f: File): string } = {
   },
   setMenuState: (state) => ipcRenderer.send('menu:state', state),
   checkForUpdates: () => ipcRenderer.invoke('updates:check'),
+  reportSystemInfo: () => ipcRenderer.invoke('report:systemInfo'),
+  reportPickFiles: () => ipcRenderer.invoke('report:pickFiles'),
+  reportReadFiles: (paths) => ipcRenderer.invoke('report:readFiles', paths),
+  reportCapture: () => ipcRenderer.invoke('report:capture'),
+  reportSave: (req) => ipcRenderer.invoke('report:save', req),
+  reportCopy: (text) => ipcRenderer.invoke('report:copy', text),
+  reportOpen: (req) => ipcRenderer.invoke('report:open', req),
   pathForFile: (f: File) => webUtils.getPathForFile(f),
   platform: process.platform
 }

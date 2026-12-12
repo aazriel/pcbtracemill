@@ -66,7 +66,35 @@ export interface TraceMillApi {
   setMenuState(state: MenuState): void
   /** Asks GitHub for the latest release (quietly "offline" without internet). */
   checkForUpdates(): Promise<UpdateCheck>
+  /** Report a problem (D-047): computer facts for the report. */
+  reportSystemInfo(): Promise<ReportSystemInfo>
+  /** Asks for pictures / text files and checks them (refused ones come back with a reason). */
+  reportPickFiles(): Promise<ReportAttachment[]>
+  /** Checks dropped files. */
+  reportReadFiles(paths: string[]): Promise<ReportAttachment[]>
+  /** A PNG (base64) of the app window, or null. */
+  reportCapture(): Promise<string | null>
+  /** Saves the report files into a new folder under Documents; returns the folder. */
+  reportSave(req: ReportSaveRequest): Promise<string>
+  reportCopy(text: string): Promise<void>
+  /** Opens the GitHub issue page and/or the report folder. */
+  reportOpen(req: { url?: string; folder?: string }): Promise<void>
   platform: string
+}
+
+export interface ReportSystemInfo {
+  os: string
+  electron: string
+  chrome: string
+}
+
+/** A file the user added to a report: checked and ready (data) or refused (reason). */
+export type ReportAttachment =
+  | { name: string; ok: true; kind: 'image' | 'text'; uploadName: string; data: string }
+  | { name: string; ok: false; reason: string }
+
+export interface ReportSaveRequest {
+  files: { name: string; data: string; encoding: 'utf8' | 'base64' }[]
 }
 
 /** Result of the update check. */
@@ -94,6 +122,7 @@ export type MenuCommand =
   | 'shortcuts'
   | 'about'
   | 'check-updates'
+  | 'report-problem'
   | 'new-project'
   | 'open-project'
   | 'save-project'

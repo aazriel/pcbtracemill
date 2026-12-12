@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { FilePlus2, FolderOpen, HelpCircle, Redo2, Save, Undo2, Loader2, Wrench } from 'lucide-react'
+import { Bug, FilePlus2, FolderOpen, HelpCircle, Redo2, Save, Undo2, Loader2, Wrench } from 'lucide-react'
 import { ToolLibraryDialog } from '@renderer/tools/ToolLibraryDialog'
 import { exportToolLibrary, importToolLibrary } from '@renderer/tools/libraryFile'
 import type { EdaTool } from '@core/model/types'
@@ -17,6 +17,7 @@ import { checkLastSession } from '@renderer/store/session'
 import { setAdvancedSkip } from '@renderer/steps/SkipSection'
 import { Tour, maybeShowTour, openTour } from '@renderer/components/Tour'
 import { HelpDialog } from '@renderer/components/HelpDialog'
+import { ReportDialog } from '@renderer/report/ReportDialog'
 import { useProject, useTemporal } from '@renderer/store/project'
 import { useUi } from '@renderer/store/ui'
 import {
@@ -107,6 +108,7 @@ export function App(): React.JSX.Element {
       else if (cmd === 'shortcuts') useUi.getState().set({ helpOpen: true, helpTopic: 'shortcuts' })
       else if (cmd === 'about') useUi.getState().set({ helpOpen: true, helpTopic: 'about' })
       else if (cmd === 'check-updates') void checkForUpdates(true)
+      else if (cmd === 'report-problem') useUi.getState().set({ reportOpen: true })
       else if (cmd === 'tool-library') setToolsOpen(true)
       else if (cmd === 'export-tools') void exportToolLibrary()
       else if (cmd === 'import-tools') void importToolLibrary()
@@ -221,6 +223,20 @@ export function App(): React.JSX.Element {
                 <HelpCircle />
               </Button>
             </Tooltip>
+            <Tooltip
+              content="Report a problem: describe it, add pictures or files – your settings are added for you"
+              side="bottom"
+            >
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={() => setUi({ reportOpen: true })}
+                aria-label="Report a problem"
+                data-testid="open-report"
+              >
+                <Bug />
+              </Button>
+            </Tooltip>
             <Tooltip content="Undo (Ctrl+Z)" side="bottom">
               <Button size="icon" variant="ghost" onClick={undo} disabled={!canUndo} aria-label="Undo">
                 <Undo2 />
@@ -291,6 +307,7 @@ export function App(): React.JSX.Element {
           onTopic={(t) => setUi({ helpTopic: t })}
           onClose={() => setUi({ helpOpen: false })}
         />
+        <ReportDialog />
         <Toasts />
       </div>
     </TooltipProvider>

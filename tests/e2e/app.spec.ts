@@ -107,6 +107,18 @@ test('full workflow: import → manufacture → simulate → export', async () =
   await page.getByTestId('export-grouping-combined').click()
   await expect(page.getByTestId('export-row')).toHaveCount(1)
   await page.screenshot({ path: join(shots, '4-export.png') })
+
+  // Report a problem (D-047): starts at the current part of the work and shows the settings it adds
+  await page.getByTestId('open-report').click()
+  await expect(page.getByTestId('report-hint')).toContainText('Copy any error message')
+  await page.getByTestId('report-send').click()
+  await expect(page.getByTestId('report-missing')).toContainText('a short title')
+  await page.getByText('See exactly what will be sent').click()
+  await expect(page.getByTestId('report-preview')).toContainText('Machine in the app')
+  await expect(page.getByTestId('report-preview')).toContainText('"postProcessor": "mach3"')
+  await page.screenshot({ path: join(shots, '7-report.png') })
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('report-dialog')).toHaveCount(0)
 })
 
 test('undo / redo restores a deleted layer', async () => {

@@ -80,3 +80,6 @@ Copper is only 0.035 mm thick and no board is perfectly flat, so PCB TraceMill c
 
 ## Projects
 Save your work as a `.tmill` project (File → Save). It contains the original files, machine, material, tools, steps and height map. Undo/redo with Ctrl+Z / Ctrl+Shift+Z. PCB TraceMill also keeps your current work by itself: when you start it again it offers to **restore the last session**. The short welcome tour can be opened again from *Help → Take the Tour*.
+
+## Report a problem
+*Help → Report a Problem* (or the bug button at the top right) opens a short form: a title, where in the work it happened, what happened and what you expected, your machine's real name, the program that runs the files (Candle, UGS, Mach3…) and its firmware. Under "Where in the work" it says what helps most for that part. PCB TraceMill adds your machine, material, tools, steps and the latest warnings by itself; *See exactly what will be sent* shows all of it. Add screenshots or photos (PNG, JPG), G-code, Gerber or drill files and probe logs; *Add a picture of PCB TraceMill* takes a screenshot of the app. Your board design is only added when you tick *Add my project*. Nothing is sent by the app: it saves the report in *Documents › PCB TraceMill reports*, copies the text and opens GitHub, where you drag in the files and press *Create* (a free GitHub account is needed).

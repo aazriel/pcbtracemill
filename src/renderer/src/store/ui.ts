@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import type { CamResult } from '@core/pipeline/cam'
 import type { ClearanceInfo, ImportedLayer, ParsedLayer } from '@core/model/types'
 import type { DroppedFile } from '@renderer/layers/ImportDropZone'
+import { recordError } from '@renderer/report/recentErrors'
 
 export type Stage = 'board' | 'manufacture' | 'simulation' | 'export'
 
@@ -48,6 +49,8 @@ export interface UiState {
   pendingDuplicates: PendingDuplicates | null
   helpOpen: boolean
   helpTopic: string | null
+  /** Help → Report a Problem window. */
+  reportOpen: boolean
   importing: boolean
   skippedFiles: { name: string; reason: string }[]
   toasts: Toast[]
@@ -113,6 +116,7 @@ export const useUi = create<UiState>()((set) => ({
   pendingDuplicates: null,
   helpOpen: false,
   helpTopic: null,
+  reportOpen: false,
   importing: false,
   skippedFiles: [],
   toasts: [],
@@ -124,6 +128,7 @@ export const useUi = create<UiState>()((set) => ({
   clearance: {},
   set: (patch) => set(patch),
   toast: (level, message, ms) => {
+    if (level === 'warning' || level === 'error') recordError(level, message)
     const id = ++toastId
     set((s) => ({ toasts: [...s.toasts.slice(-2), { id, level, message }] }))
     startToastTimer(id, ms ?? toastDuration(level), set)

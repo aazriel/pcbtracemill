@@ -208,3 +208,17 @@ and the maker's nominal work area, so no untested feeds or dialect settings are 
 has a search box (name, maker, nicknames, control software such as "candle") and filter buttons per control
 program. Machine pictures come from `machineKind()`. Control programs are shown with our own coloured
 monogram icons, not the programs' logos (trademarks, and their licences do not fit an MIT project).
+
+## D-047 Report a problem from inside the app
+
+Issue #1 needed a guess to see that the file was made for the wrong controller. *Help → Report a Problem*
+(and the bug button in the header) asks for a title, the part of the work, what happened and what was
+expected, the real machine name, the control program and firmware, with a hint per part of the work on
+what helps most. It adds the machine, material, layers (no board data), steps, the tools they use, the
+latest warnings and problem places, and the last warning and error messages. The app sends nothing
+itself: it saves a report folder under Documents, puts the text on the clipboard and opens a new GitHub
+issue (filled in when the link is short enough, otherwise the user pastes). Attachments must be safe to
+look at in a browser: PNG/JPEG checked by content and re-encoded (no EXIF such as GPS position), or
+plain text checked byte by byte and uploaded as `.txt`. Programs, archives, PDF, Office and SVG files
+are refused. The G-code files are added by default; the project (with the board files) only when the
+user ticks it. Home-folder paths are removed from everything (`scrubPaths`).
