@@ -70,6 +70,8 @@ who configured "G4 in milliseconds" must change that setting back).
 - **GRBL 1.1**: no canned cycles (error:20) and no line numbers (they only consume the 128-byte
   serial buffer). Without an ATC, tool changes are `M5` + `M0` pauses; GRBL keeps `(…)` text
   out of its line buffer, so long comments are fine.
+- **Canned-cycle warning**: when a file drills with `G81`/`G83`, two header comments say that GRBL
+  cannot run them and that GRBL users must export with a GRBL machine (D-045).
 - **LinuxCNC**: `G64 P0.01` keeps motion smooth without rounding trace corners by more than
   10 µm.
 - **Generic**: literally what the profile says. Use it for controllers we have not profiled.

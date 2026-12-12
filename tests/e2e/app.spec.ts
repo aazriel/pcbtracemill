@@ -93,6 +93,11 @@ test('full workflow: import → manufacture → simulate → export', async () =
 
   // Export
   await page.getByTestId('continue-export').click()
+  // the controller the files are written for is shown prominently (D-045)
+  await expect(page.getByTestId('export-target-format')).toHaveText('Mach3 / Mach4')
+  await expect(page.getByTestId('export-target')).toContainText('Not for GRBL')
+  await page.getByTestId('export-target').scrollIntoViewIfNeeded()
+  await page.getByTestId('export-target').screenshot({ path: join(shots, '4-export-target.png') })
   await page.getByTestId('export-grouping-per-step').click()
   await page.waitForFunction(
     () => !window.__tm!.ui.getState().generating && !window.__tm!.ui.getState().camStale

@@ -1,7 +1,8 @@
-import { CircuitBoard, Cpu, Plus, Settings2, Terminal, Wrench } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import type { MachineProfile } from '@core/model/types'
 import { cn } from '@renderer/lib/utils'
-import { outputSummary, workAreaSummary } from './machineMeta'
+import { workAreaSummary } from './machineMeta'
+import { ControllerBadge, MachineArt } from './MachineArt'
 
 export function MachineIcon({
   machine,
@@ -10,11 +11,7 @@ export function MachineIcon({
   machine: MachineProfile
   className?: string
 }): React.JSX.Element {
-  const Icon = !machine.builtIn
-    ? Wrench
-    : ({ mach3: Cpu, grbl: CircuitBoard, linuxcnc: Terminal, generic: Settings2 }[machine.postProcessor] ??
-      Settings2)
-  return <Icon className={className} />
+  return <MachineArt machine={machine} className={className} />
 }
 
 /** A selectable machine card (it IS a button). */
@@ -47,11 +44,11 @@ export function MachineCard({
       <div className="flex items-start gap-2.5">
         <div
           className={cn(
-            'flex size-9 shrink-0 items-center justify-center rounded-md',
+            'flex h-11 w-14 shrink-0 items-center justify-center rounded-md',
             selected ? 'bg-sky-600/30 text-sky-300' : 'bg-slate-800 text-slate-300 group-hover:text-slate-100'
           )}
         >
-          <MachineIcon machine={machine} className="size-5" />
+          <MachineIcon machine={machine} className="h-10 w-12" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
@@ -67,8 +64,11 @@ export function MachineCard({
               </span>
             )}
           </div>
-          <div className="text-[11px] text-slate-400">
-            {outputSummary(machine)} · {workAreaSummary(machine)}
+          <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-slate-400">
+            <ControllerBadge post={machine.postProcessor} />
+            <span>
+              .{machine.fileExtension} · {workAreaSummary(machine)}
+            </span>
           </div>
         </div>
       </div>

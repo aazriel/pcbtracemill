@@ -1,13 +1,6 @@
 /** Presentation metadata for machine profiles (labels, capability list, field → error mapping). */
 import type { MachineProfile, PostProcessorId } from '@core/model/types'
 
-export const POST_LABEL: Record<PostProcessorId, string> = {
-  mach3: 'Mach3',
-  grbl: 'GRBL',
-  linuxcnc: 'LinuxCNC',
-  generic: 'Generic'
-}
-
 export const POST_OPTIONS: { value: PostProcessorId; label: string }[] = [
   { value: 'mach3', label: 'Mach3 / Mach4' },
   { value: 'grbl', label: 'GRBL (Candle, UGS, bCNC, Carbide Motion…)' },
@@ -25,11 +18,6 @@ export const CAPABILITIES: { key: CapabilityKey; label: string; short: string }[
   { key: 'supportsProbing', label: 'Probing', short: 'Can measure board height' },
   { key: 'spindleSpeedControl', label: 'Spindle speed control', short: 'Sets RPM from G-code' }
 ]
-
-/** "Mach3 · .tap" */
-export function outputSummary(m: MachineProfile): string {
-  return `${POST_LABEL[m.postProcessor] ?? m.postProcessor} · .${m.fileExtension}`
-}
 
 /** "300 × 200 × 60 mm" */
 export function workAreaSummary(m: MachineProfile): string {

@@ -5,6 +5,8 @@
 (Machine: LinuxCNC mill)
 (Date: 2026-01-02)
 (Units: mm)
+(Holes are drilled with G81/G83 canned cycles. GRBL cannot run them, so the drill)
+(would not go down. For GRBL choose a GRBL machine in PCB TraceMill and export again)
 (Estimated time: 2 min 43 s)
 (Work zero: X0 Y0 at the job origin, Z0 = top of the copper surface)
 (Side: TOP then BOTTOM)

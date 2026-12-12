@@ -104,6 +104,11 @@ function emitFile(group: FileGroup, ctx: PostContext, opts: PostOptions): GcodeF
   w.comment(`Machine: ${machine.name}`)
   w.comment(`Date: ${ctx.date ?? new Date().toISOString()}`)
   w.comment(`Units: ${opts.inch ? 'inch' : 'mm'}`)
+  if (opts.cannedCycles && tps.some((tp) => tp.segments.some((s) => s.drill))) {
+    // D-045: a GRBL user who exported with a Mach3/LinuxCNC machine gets no plunges at all.
+    w.comment('Holes are drilled with G81/G83 canned cycles. GRBL cannot run them, so the drill')
+    w.comment('would not go down. For GRBL choose a GRBL machine in PCB TraceMill and export again')
+  }
   w.raw(ESTIMATE_PLACEHOLDER)
   w.comment('Work zero: X0 Y0 at the job origin, Z0 = top of the copper surface')
   if (ctx.doubleSided || sides.length > 1) {

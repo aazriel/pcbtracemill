@@ -8,7 +8,8 @@ import { PanelSection } from '@renderer/components/ui/section'
 import { StatusCircle } from '@renderer/components/ui/status'
 import { MachineIcon } from './MachineCard'
 import { MachineDialog } from './MachineDialog'
-import { outputSummary, workAreaSummary } from './machineMeta'
+import { workAreaSummary } from './machineMeta'
+import { ControllerBadge } from './MachineArt'
 
 /** Manufacture-stage panel section: shows the selected machine and opens the machine chooser. */
 export function MachineSection(): React.JSX.Element {
@@ -45,14 +46,17 @@ export function MachineSection(): React.JSX.Element {
           data-testid="machine-summary"
         >
           <div className="flex items-center gap-2.5">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-slate-800 text-sky-300">
-              <MachineIcon machine={machine} className="size-5" />
+            <div className="flex h-11 w-14 shrink-0 items-center justify-center rounded-md bg-slate-800 text-sky-300">
+              <MachineIcon machine={machine} className="h-10 w-12" />
             </div>
             <div className="min-w-0">
               <div className="truncate text-sm font-medium text-slate-100" title={machine.name}>
                 {machine.name}
               </div>
-              <div className="text-[11px] text-slate-400">Output: {outputSummary(machine)}</div>
+              <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-slate-400">
+                <ControllerBadge post={machine.postProcessor} />
+                <span>.{machine.fileExtension}</span>
+              </div>
               <div className="text-[11px] text-slate-500">Work area {workAreaSummary(machine)}</div>
             </div>
           </div>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AlertTriangle, Cpu, Info } from 'lucide-react'
+import { AlertTriangle, ArrowLeftRight, Cpu, Info } from 'lucide-react'
 import type { ExportGrouping, ProbeGridConfig } from '@core/model/types'
 import { HELP } from '@core/help'
 import { PROBE_RECOMMENDED_BELOW, maxIsolationDepth } from '@core/cam'
@@ -20,6 +20,8 @@ import { HeightMapDialog } from '@renderer/heightmap/HeightMapDialog'
 import { ProbeDialog } from '@renderer/heightmap/ProbeDialog'
 import { TouchPointMap } from '@renderer/heightmap/TouchPointMap'
 import { PROBE_CFG_SETTINGS_KEY, useAutoLevel } from '@renderer/heightmap/state'
+import { MachineDialog } from '@renderer/machine/MachineDialog'
+import { MachineArt } from '@renderer/machine/MachineArt'
 
 const POST_LABELS: Record<string, string> = {
   mach3: 'Mach3 / Mach4',
@@ -28,11 +30,23 @@ const POST_LABELS: Record<string, string> = {
   generic: 'Generic G-code'
 }
 
+/** Which control programs can run each output format (D-045). */
+const RUNS_ON: Record<string, { yes: string; no?: string }> = {
+  mach3: { yes: 'Mach3 and Mach4', no: 'GRBL (Candle, UGS, bCNC, CNCjs) – it cannot drill with these files' },
+  grbl: { yes: 'GRBL senders: Candle, UGS, bCNC, CNCjs, OpenBuilds Control' },
+  linuxcnc: { yes: 'LinuxCNC', no: 'GRBL (Candle, UGS, bCNC, CNCjs) – it cannot drill with these files' },
+  generic: { yes: 'Controllers that match the settings of this machine profile' }
+}
+
 function MachineSummary(): React.JSX.Element | null {
   const machine = useProject((s) => s.machine)
+  const setMachine = useProject((s) => s.setMachine)
   const grouping = useProject((s) => s.settings.exportGrouping)
+  const [chooser, setChooser] = useState(false)
   if (!machine) return null
   const ext = (machine.fileExtension || 'nc').replace(/^\.+/, '')
+  const format = POST_LABELS[machine.postProcessor] ?? machine.postProcessor
+  const runs = RUNS_ON[machine.postProcessor]
   const rows: [string, string, string][] = [
     ['Machine', machine.name, 'The machine profile chosen in the Manufacture section.'],
     [
@@ -58,8 +72,42 @@ function MachineSummary(): React.JSX.Element | null {
   ]
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="flex items-center gap-1.5 text-xs font-medium text-slate-300">
-        <Cpu className="size-3.5" /> Files are written for
+      <div
+        data-testid="export-target"
+        className="flex flex-col gap-1.5 rounded-lg border-2 border-sky-500/60 bg-sky-500/10 p-2.5"
+      >
+        <div className="flex items-center gap-1.5 text-xs font-medium text-sky-200">
+          <Cpu className="size-3.5" /> Files are written for
+        </div>
+        <div className="flex items-center gap-2.5">
+          <MachineArt machine={machine} className="h-10 w-12 shrink-0 text-sky-300" />
+          <div className="min-w-0">
+            <div
+              className="text-base font-bold leading-tight text-slate-50"
+              data-testid="export-target-format"
+            >
+              {format}
+            </div>
+            <div className="truncate text-[11px] text-slate-400" title={machine.name}>
+              {machine.name}
+            </div>
+          </div>
+        </div>
+        {runs && (
+          <div className="flex flex-col gap-0.5 text-[11px] leading-snug">
+            <span className="text-green-300">✓ Runs on {runs.yes}</span>
+            {runs.no && <span className="text-amber-300">✕ Not for {runs.no}</span>}
+          </div>
+        )}
+        <Button
+          variant="secondary"
+          size="sm"
+          className="mt-1 w-full"
+          onClick={() => setChooser(true)}
+          data-testid="export-change-machine"
+        >
+          <ArrowLeftRight /> Change machine
+        </Button>
       </div>
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg border border-slate-800 bg-slate-950/50 p-2 text-[11px]">
         {rows.map(([k, v, h]) => (
@@ -81,6 +129,7 @@ function MachineSummary(): React.JSX.Element | null {
           the copper before continuing (or let the probe find it).
         </p>
       )}
+      {chooser && <MachineDialog current={machine} onUse={setMachine} onClose={() => setChooser(false)} />}
     </div>
   )
 }

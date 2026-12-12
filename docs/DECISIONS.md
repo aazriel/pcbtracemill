@@ -191,3 +191,11 @@ Choosing files, a ZIP, a project, probe results, a tool library or a file to re-
 
 ## D-044 Z0 points on a board map, per bit
 The Export page shows the board (work coordinates, the cuts faint, the probed area dashed) on the left with a numbered dot where every probed bit finds Z0, in the colour of its file; pointing at a file in Auto-level step 3 or in the files table lights up its dots. Each bit's point can be moved ("Move", then click on the map or type X / Y) and set back with "Auto" (`settings.autoLevelStepTouch`, by step id). A point of the user's is used only where the probe can work (copper still joined to the outer copper, inside the probed area); otherwise the automatic point is used and the user's point is shown crossed out with the reason. The default for copper steps stays board centre or point 1; the single "My point" for all copper steps of 0.1.2 previews is kept only for projects that already use it. Unticking every file switches the probing switches off; switching on again ticks them all.
+
+## D-045 Warn about canned drilling in the file and show the target controller on Export
+
+Issue #1: a GRBL user exported with the default Mach3 machine; GRBL rejects `G81` (error:20), so the
+drill only travelled between holes. Files that drill with `G81`/`G83` now say in their header that GRBL
+cannot run them, and the Export screen shows the output format prominently, with the control programs it
+works with, the ones it does not, and a Change machine button.
+
