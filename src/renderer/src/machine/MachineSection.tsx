@@ -46,8 +46,8 @@ export function MachineSection(): React.JSX.Element {
           data-testid="machine-summary"
         >
           <div className="flex items-center gap-2.5">
-            <div className="flex h-11 w-14 shrink-0 items-center justify-center rounded-md bg-slate-800 text-sky-300">
-              <MachineIcon machine={machine} className="h-10 w-12" />
+            <div className="flex h-[60px] w-[84px] shrink-0 items-center justify-center rounded-md bg-slate-700/60 p-1">
+              <MachineIcon machine={machine} className="h-full w-full" />
             </div>
             <div className="min-w-0">
               <div className="truncate text-sm font-medium text-slate-100" title={machine.name}>

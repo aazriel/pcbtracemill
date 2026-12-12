@@ -80,7 +80,7 @@ function MachineSummary(): React.JSX.Element | null {
           <Cpu className="size-3.5" /> Files are written for
         </div>
         <div className="flex items-center gap-2.5">
-          <MachineArt machine={machine} className="h-10 w-12 shrink-0 text-sky-300" />
+          <MachineArt machine={machine} className="h-14 w-20 shrink-0 rounded-md bg-slate-700/60 p-1" />
           <div className="min-w-0">
             <div
               className="text-base font-bold leading-tight text-slate-50"

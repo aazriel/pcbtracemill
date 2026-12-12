@@ -44,11 +44,11 @@ export function MachineCard({
       <div className="flex items-start gap-2.5">
         <div
           className={cn(
-            'flex h-11 w-14 shrink-0 items-center justify-center rounded-md',
-            selected ? 'bg-sky-600/30 text-sky-300' : 'bg-slate-800 text-slate-300 group-hover:text-slate-100'
+            'flex h-[76px] w-[104px] shrink-0 items-center justify-center rounded-md p-1',
+            selected ? 'bg-sky-500/25' : 'bg-slate-700/60'
           )}
         >
-          <MachineIcon machine={machine} className="h-10 w-12" />
+          <MachineIcon machine={machine} className="h-full w-full" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">

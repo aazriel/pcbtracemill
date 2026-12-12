@@ -31,67 +31,197 @@ const SHAPE_LABEL: Record<MachineShape, string> = {
   atc: 'Desktop mill with tool changer'
 }
 
+// Colours of the drawings (fixed, so the pictures look the same in every state)
+const C = {
+  alu: '#a9b6c8',
+  aluDark: '#6b7a90',
+  black: '#1e2633',
+  blackEdge: '#56657a',
+  mdf: '#c08a55',
+  mdfDark: '#8a5f36',
+  copper: '#e08a4a',
+  copperEdge: '#f6b98a',
+  spindle: '#e5ebf2',
+  motor: '#0f141c',
+  bit: '#facc15',
+  glass: '#0b1220',
+  body: '#d4dce6',
+  bodyDark: '#3a4556',
+  led: '#22c55e'
+}
+
+function Bit({ x, y, h }: { x: number; y: number; h: number }): React.JSX.Element {
+  return <path d={`M${x} ${y}v${h}`} stroke={C.bit} strokeWidth="1.6" strokeLinecap="round" />
+}
+
 function Shape({ shape }: { shape: MachineShape }): React.JSX.Element {
   switch (shape) {
     case 'router':
-      // long bed, two side plates, a wide gantry beam and the spindle on its carriage
+      // big gantry router: long wooden bed, aluminium side plates and beam, router motor on the carriage
       return (
         <>
-          <rect x="2" y="23" width="36" height="4" rx="1" />
-          <rect x="11" y="21" width="18" height="2" className="fill-current opacity-40" stroke="none" />
-          <rect x="5" y="8" width="3" height="15" />
-          <rect x="32" y="8" width="3" height="15" />
-          <rect x="4" y="5" width="32" height="4" rx="0.5" />
-          <rect x="17" y="3.5" width="6" height="8" rx="0.5" />
-          <rect x="18.5" y="11.5" width="3" height="6" />
-          <path d="M20 17.5v3" />
+          <rect x="4" y="50" width="88" height="9" rx="1.5" fill={C.mdf} />
+          <rect x="4" y="56" width="88" height="3" rx="1" fill={C.mdfDark} />
+          <rect x="7" y="59" width="5" height="5" fill={C.aluDark} />
+          <rect x="84" y="59" width="5" height="5" fill={C.aluDark} />
+          <rect
+            x="30"
+            y="46"
+            width="36"
+            height="4"
+            rx="0.5"
+            fill={C.copper}
+            stroke={C.copperEdge}
+            strokeWidth="0.6"
+          />
+          <rect x="9" y="18" width="7" height="32" rx="1" fill={C.alu} />
+          <rect x="80" y="18" width="7" height="32" rx="1" fill={C.alu} />
+          <rect x="6" y="12" width="84" height="9" rx="1.5" fill={C.alu} />
+          <path d="M9 16.5h78" stroke={C.aluDark} strokeWidth="1" />
+          <rect x="39" y="8" width="18" height="22" rx="1.5" fill={C.aluDark} />
+          <rect x="42" y="20" width="12" height="18" rx="2.5" fill={C.spindle} />
+          <rect x="42" y="20" width="12" height="4" rx="1.5" fill={C.motor} />
+          <rect x="46" y="38" width="4" height="3" fill={C.aluDark} />
+          <Bit x={48} y={41} h={4.5} />
         </>
       )
     case 'desktop':
-      // small open frame, motor sticking up above the beam
+      // small 3018-class kit: black extrusion frame, T-slot bed, stepper on top, small DC spindle
       return (
         <>
-          <rect x="9" y="25" width="22" height="3" rx="0.5" />
-          <rect x="12" y="22" width="16" height="2" className="fill-current opacity-40" stroke="none" />
-          <path d="M11 25V10M29 25V10" strokeWidth="2.2" />
-          <rect x="10" y="10" width="20" height="3" />
-          <rect x="17" y="2.5" width="6" height="5" rx="1" />
-          <rect x="18" y="7.5" width="4" height="10" />
-          <path d="M20 17.5v3.5" />
+          <rect
+            x="16"
+            y="56"
+            width="64"
+            height="6"
+            rx="1"
+            fill={C.black}
+            stroke={C.blackEdge}
+            strokeWidth="0.8"
+          />
+          <rect x="22" y="49" width="52" height="7" fill={C.alu} />
+          <path d="M28 49v7M36 49v7M44 49v7M52 49v7M60 49v7M68 49v7" stroke={C.aluDark} strokeWidth="0.8" />
+          <rect
+            x="33"
+            y="45"
+            width="30"
+            height="4"
+            rx="0.5"
+            fill={C.copper}
+            stroke={C.copperEdge}
+            strokeWidth="0.6"
+          />
+          <rect x="18" y="16" width="7" height="40" fill={C.black} stroke={C.blackEdge} strokeWidth="0.8" />
+          <rect x="71" y="16" width="7" height="40" fill={C.black} stroke={C.blackEdge} strokeWidth="0.8" />
+          <rect x="18" y="16" width="60" height="8" fill={C.black} stroke={C.blackEdge} strokeWidth="0.8" />
+          <rect
+            x="39"
+            y="11"
+            width="18"
+            height="21"
+            rx="1"
+            fill="#334155"
+            stroke={C.blackEdge}
+            strokeWidth="0.8"
+          />
+          <rect
+            x="41"
+            y="2"
+            width="14"
+            height="10"
+            rx="1"
+            fill={C.motor}
+            stroke={C.blackEdge}
+            strokeWidth="0.8"
+          />
+          <rect x="43" y="27" width="10" height="12" rx="2" fill={C.spindle} />
+          <rect x="46.5" y="39" width="3" height="2" fill={C.aluDark} />
+          <Bit x={48} y={41} h={4} />
         </>
       )
     case 'enclosed':
-      // closed box with a window, spindle and board inside
+      // closed desktop PCB mill: light housing, dark window with spindle and board inside, green light
       return (
         <>
-          <rect x="6" y="3" width="28" height="25" rx="3" />
-          <rect x="10" y="7" width="20" height="15" rx="1" />
-          <rect x="18" y="7" width="4" height="7" />
-          <path d="M20 14v3.5" />
-          <rect x="13" y="19" width="14" height="1.6" className="fill-current opacity-40" stroke="none" />
-          <circle cx="29" cy="25" r="1" className="fill-current" stroke="none" />
-          <path d="M9 28v1.5M31 28v1.5" />
+          <rect x="14" y="5" width="68" height="58" rx="8" fill={C.body} />
+          <rect x="14" y="5" width="68" height="8" rx="4" fill="#eef2f7" />
+          <rect
+            x="21"
+            y="15"
+            width="54"
+            height="36"
+            rx="3"
+            fill={C.glass}
+            stroke={C.aluDark}
+            strokeWidth="1"
+          />
+          <rect x="30" y="15" width="36" height="5" fill="#334155" />
+          <rect x="44" y="19" width="8" height="14" rx="1.5" fill={C.alu} />
+          <Bit x={48} y={33} h={4} />
+          <rect x="27" y="42" width="42" height="5" rx="1" fill="#475569" />
+          <rect
+            x="33"
+            y="39"
+            width="30"
+            height="3"
+            rx="0.5"
+            fill={C.copper}
+            stroke={C.copperEdge}
+            strokeWidth="0.6"
+          />
+          <circle cx="73" cy="57" r="2.2" fill={C.led} />
+          <rect x="22" y="55" width="14" height="3" rx="1.5" fill="#9aa7b8" />
+          <rect x="18" y="63" width="8" height="3" rx="1" fill={C.aluDark} />
+          <rect x="70" y="63" width="8" height="3" rx="1" fill={C.aluDark} />
         </>
       )
     case 'atc':
-      // closed box with a rack of bits next to the spindle
+      // closed desktop mill with automatic tool changer: dark housing, rack of bits beside the spindle
       return (
         <>
-          <rect x="5" y="3" width="30" height="25" rx="3" />
-          <rect x="9" y="7" width="22" height="15" rx="1" />
-          <rect x="22" y="7" width="4" height="7" />
-          <path d="M24 14v3.5" />
-          <path d="M12 15v4M14.5 15v4M17 15v4" strokeWidth="1.4" />
-          <path d="M11 19h7" />
-          <rect x="20" y="19" width="9" height="1.6" className="fill-current opacity-40" stroke="none" />
-          <circle cx="30" cy="25" r="1" className="fill-current" stroke="none" />
-          <path d="M8 28v1.5M32 28v1.5" />
+          <rect
+            x="10"
+            y="4"
+            width="76"
+            height="60"
+            rx="8"
+            fill={C.bodyDark}
+            stroke="#64748b"
+            strokeWidth="1"
+          />
+          <rect x="17" y="12" width="62" height="40" rx="3" fill={C.glass} stroke="#64748b" strokeWidth="1" />
+          <rect x="17" y="12" width="62" height="5" fill="#334155" />
+          <rect x="54" y="16" width="9" height="15" rx="1.5" fill={C.alu} />
+          <Bit x={58.5} y={31} h={4} />
+          <rect x="22" y="40" width="22" height="3" rx="1" fill="#64748b" />
+          <path
+            d="M25.5 33v7M30.5 33v7M35.5 33v7M40.5 33v7"
+            stroke={C.bit}
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+          <path d="M24 33h3M29 33h3M34 33h3M39 33h3" stroke={C.alu} strokeWidth="2.4" />
+          <rect x="47" y="44" width="28" height="4" rx="1" fill="#475569" />
+          <rect
+            x="50"
+            y="41"
+            width="22"
+            height="3"
+            rx="0.5"
+            fill={C.copper}
+            stroke={C.copperEdge}
+            strokeWidth="0.6"
+          />
+          <circle cx="76" cy="58" r="2.2" fill={C.led} />
+          <rect x="18" y="56" width="16" height="3" rx="1.5" fill="#94a3b8" />
+          <rect x="15" y="63" width="9" height="3" rx="1" fill={C.aluDark} />
+          <rect x="72" y="63" width="9" height="3" rx="1" fill={C.aluDark} />
         </>
       )
   }
 }
 
-/** Line drawing of the machine's kind (gantry router, 3018 desktop, enclosed mill, tool changer). */
+/** Coloured drawing of the machine's kind (gantry router, 3018 desktop, enclosed mill, tool changer). */
 export function MachineArt({
   machine,
   className
@@ -102,12 +232,8 @@ export function MachineArt({
   const shape = machineShape(machine)
   return (
     <svg
-      viewBox="0 0 40 32"
+      viewBox="0 0 96 68"
       fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
       className={className}
       role="img"
       aria-label={SHAPE_LABEL[shape]}
