@@ -18,6 +18,8 @@ import { setAdvancedSkip } from '@renderer/steps/SkipSection'
 import { Tour, maybeShowTour, openTour } from '@renderer/components/Tour'
 import { HelpDialog } from '@renderer/components/HelpDialog'
 import { ReportDialog } from '@renderer/report/ReportDialog'
+import { CheckInCard, ConsentDialog } from '@renderer/feedback/FeedbackPrompts'
+import { setConsent, startFeedback, useFeedback } from '@renderer/feedback/feedback'
 import { useProject, useTemporal } from '@renderer/store/project'
 import { useUi } from '@renderer/store/ui'
 import {
@@ -63,6 +65,7 @@ export function App(): React.JSX.Element {
   const boardHint = useBoardHint()
   const generating = useUi((s) => s.generating)
   const advancedSkip = useUi((s) => s.advancedSkip)
+  const usageData = useFeedback((s) => s.consent === true)
   const name = useProject((s) => s.name)
   const dirty = useProject((s) => s.dirty)
   const setName = useProject((s) => s.setName)
@@ -87,7 +90,7 @@ export function App(): React.JSX.Element {
     void loadUserTools().then(addUserTools)
     void loadProjectFolder()
     // first start: the tour (there is no last session yet); afterwards: offer the last session
-    void maybeShowTour()
+    void maybeShowTour().then((tourShown) => startFeedback(tourShown))
     void checkLastSession()
     scheduleUpdateCheck()
     void window.tracemill
@@ -109,6 +112,7 @@ export function App(): React.JSX.Element {
       else if (cmd === 'about') useUi.getState().set({ helpOpen: true, helpTopic: 'about' })
       else if (cmd === 'check-updates') void checkForUpdates(true)
       else if (cmd === 'report-problem') useUi.getState().set({ reportOpen: true })
+      else if (cmd === 'toggle-usage-data') void setConsent(useFeedback.getState().consent !== true)
       else if (cmd === 'tool-library') setToolsOpen(true)
       else if (cmd === 'export-tools') void exportToolLibrary()
       else if (cmd === 'import-tools') void importToolLibrary()
@@ -147,8 +151,8 @@ export function App(): React.JSX.Element {
 
   // Keep the Settings menu showing the current design program.
   useEffect(() => {
-    window.tracemill?.setMenuState({ eda, units, advancedSkip })
-  }, [eda, units, advancedSkip])
+    window.tracemill?.setMenuState({ eda, units, advancedSkip, usageData })
+  }, [eda, units, advancedSkip, usageData])
 
   return (
     <TooltipProvider>
@@ -308,6 +312,8 @@ export function App(): React.JSX.Element {
           onClose={() => setUi({ helpOpen: false })}
         />
         <ReportDialog />
+        <ConsentDialog />
+        <CheckInCard />
         <Toasts />
       </div>
     </TooltipProvider>

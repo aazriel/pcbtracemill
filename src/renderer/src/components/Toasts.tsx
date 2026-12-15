@@ -29,6 +29,19 @@ export function Toasts(): React.JSX.Element {
           )}
         >
           <span className="flex-1">{t.message}</span>
+          {t.level === 'error' && (
+            <button
+              type="button"
+              onClick={() => {
+                dismiss(t.id)
+                useUi.getState().set({ reportOpen: true, reportPrefill: t.message })
+              }}
+              className="shrink-0 rounded border border-rose-600 px-1.5 text-xs hover:bg-rose-900"
+              data-testid="toast-report"
+            >
+              Report
+            </button>
+          )}
           <button
             type="button"
             onClick={() => dismiss(t.id)}

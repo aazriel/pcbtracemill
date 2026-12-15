@@ -4,7 +4,18 @@
  * report folder and opens a new GitHub issue. The app itself sends nothing.
  */
 import { useEffect, useMemo, useState } from 'react'
-import { Bug, Camera, Check, FileText, FolderOpen, ImageIcon, Paperclip, X } from 'lucide-react'
+import {
+  Bug,
+  Camera,
+  Check,
+  FileText,
+  FolderOpen,
+  ImageIcon,
+  Loader2,
+  Paperclip,
+  Send,
+  X
+} from 'lucide-react'
 import { Dialog } from '@renderer/components/ui/dialog'
 import { Button } from '@renderer/components/ui/button'
 import { SelectField, Switch, TextField } from '@renderer/components/ui/fields'
@@ -30,6 +41,8 @@ import {
 } from '@core/report'
 import type { ReportAttachment, ReportSystemInfo } from '@shared/ipc-types'
 import { collectReport, currentGcodeFiles } from './collect'
+import { osName } from '@core/feedback'
+import { feedbackAvailable } from '@renderer/feedback/feedback'
 
 type Added = ReportAttachment & { key: number }
 let nextKey = 0
@@ -44,10 +57,12 @@ const EMPTY: Omit<ReportAnswers, 'part'> = {
   realMachine: ''
 }
 
+type Method = 'github' | 'private' | 'save'
+
 interface Sent {
+  method: Method
   folder: string
   prefilled: boolean
-  github: boolean
   files: number
 }
 
@@ -68,6 +83,9 @@ export function ReportDialog(): React.JSX.Element {
   const [error, setError] = useState<string | null>(null)
   const [sent, setSent] = useState<Sent | null>(null)
   const [tried, setTried] = useState(false)
+  const [method, setMethod] = useState<Method>('github')
+  const [contact, setContact] = useState('')
+  const prefill = useUi((s) => s.reportPrefill)
   const api = window.tracemill
   const mod = api?.platform === 'darwin' ? 'Cmd' : 'Ctrl'
 
@@ -76,6 +94,20 @@ export function ReportDialog(): React.JSX.Element {
     void api?.reportSystemInfo().then(setSys)
     // start at the part of the work the user is in, unless they already chose one
     setAnswers((a) => (a.what || a.title ? a : { ...a, part: stage }))
+    // opened from an error message: start the description with it
+    if (prefill) {
+      setAnswers((a) =>
+        a.what
+          ? a
+          : {
+              ...a,
+              what: `PCB TraceMill said: "${prefill}"
+
+`
+            }
+      )
+      setUi({ reportPrefill: null })
+    }
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = (patch: Partial<ReportAnswers>): void => setAnswers((a) => ({ ...a, ...patch }))
@@ -147,12 +179,42 @@ export function ReportDialog(): React.JSX.Element {
     return out
   }
 
-  const send = async (github: boolean): Promise<void> => {
+  /** Straight to the developer, no account: text, settings and files in one message (D-048). */
+  const sendPrivately = async (): Promise<void> => {
+    const files = buildFiles()
+    const input = { answers, summary, details, files: files.map((f) => f.name) }
+    const first = issueText(input)
+    let body = first.body
+    if (!first.detailsInBody) {
+      files.push({ name: 'tracemill-settings.txt', data: detailsFile(details), encoding: 'utf8' })
+      body = buildIssueBody({ ...input, files: files.map((f) => f.name) }, false)
+    }
+    const r = await api!.feedbackSend('feedback', {
+      v: 1,
+      kind: 'problem',
+      app: APP_VERSION,
+      os: osName(api!.platform),
+      title: answers.title.trim(),
+      body,
+      contact: contact.trim(),
+      attachments: files.map((f) => ({
+        name: f.name,
+        kind: f.encoding === 'base64' ? 'image' : 'text',
+        data: f.data
+      }))
+    })
+    if (!r.ok) throw new Error(`Not sent: ${r.error ?? 'unknown error'}. You can send it on GitHub instead.`)
+    setSent({ method: 'private', folder: '', prefilled: false, files: files.length })
+  }
+
+  const send = async (): Promise<void> => {
     setTried(true)
     if (!api || missing.length) return
     setBusy(true)
     setError(null)
+    const github = method === 'github'
     try {
+      if (method === 'private') return await sendPrivately()
       const files = buildFiles()
       const input = { answers, summary, details, files: files.map((f) => f.name) }
       const first = issueText(input)
@@ -171,7 +233,7 @@ export function ReportDialog(): React.JSX.Element {
         url: github ? link.url : undefined,
         folder: files.length || !github ? folder : undefined
       })
-      setSent({ folder, prefilled: link.prefilled, github, files: files.length })
+      setSent({ method, folder, prefilled: link.prefilled, files: files.length })
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
@@ -187,6 +249,7 @@ export function ReportDialog(): React.JSX.Element {
       setAdded([])
       setWithProject(false)
       setTried(false)
+      setContact('')
     }
   }
 
@@ -228,11 +291,15 @@ export function ReportDialog(): React.JSX.Element {
               </span>
             )}
             {error && <span className="mr-auto text-xs text-rose-400">{error}</span>}
-            <Button variant="secondary" onClick={() => void send(false)} disabled={busy || !api}>
-              <FolderOpen /> Only save the report
-            </Button>
-            <Button onClick={() => void send(true)} disabled={busy || !api} data-testid="report-send">
-              <Bug /> Open GitHub to send it
+            <Button onClick={() => void send()} disabled={busy || !api} data-testid="report-send">
+              {busy ? <Loader2 className="animate-spin" /> : method === 'save' ? <FolderOpen /> : <Send />}
+              {method === 'github'
+                ? 'Open GitHub to send it'
+                : method === 'private'
+                  ? busy
+                    ? 'Sending…'
+                    : 'Send privately'
+                  : 'Save the report'}
             </Button>
           </>
         )
@@ -361,11 +428,7 @@ export function ReportDialog(): React.JSX.Element {
               {preview}
             </pre>
           </details>
-          <p className="text-[11px] leading-relaxed text-slate-400">
-            Nothing leaves your computer until you send it on GitHub (a free GitHub account is needed). The
-            report holds no names or folder paths. &ldquo;Only save the report&rdquo; keeps it in Documents
-            &rsaquo; PCB TraceMill reports.
-          </p>
+          <SendMethod method={method} onMethod={setMethod} contact={contact} onContact={setContact} />
         </div>
       )}
     </Dialog>
@@ -470,9 +533,17 @@ function SentSteps({ sent, mod }: { sent: Sent; mod: string }): React.JSX.Elemen
   return (
     <div className="flex flex-col gap-4 text-sm" data-testid="report-sent">
       <p className="flex items-center gap-2 font-semibold text-emerald-300">
-        <Check className="size-5" /> Your report is ready{sent.github ? ' – almost sent' : ''}.
+        <Check className="size-5" />{' '}
+        {sent.method === 'private'
+          ? 'Sent. Thank you!'
+          : `Your report is ready${sent.method === 'github' ? ' – almost sent' : ''}.`}
       </p>
-      {sent.github ? (
+      {sent.method === 'private' ? (
+        <p>
+          Your report{sent.files ? ` and ${sent.files} file${sent.files === 1 ? '' : 's'}` : ''} reached the
+          developer. If you left an e-mail address, you may get an answer there.
+        </p>
+      ) : sent.method === 'github' ? (
         <ol className="flex flex-col gap-3">
           {step(
             1,
@@ -490,7 +561,82 @@ function SentSteps({ sent, mod }: { sent: Sent; mod: string }): React.JSX.Elemen
       ) : (
         <p>The report and its files are in this folder (it opened for you). Send it whenever you like.</p>
       )}
-      <code className="rounded bg-slate-800 px-2 py-1 text-xs text-slate-300">{sent.folder}</code>
+      {sent.folder && (
+        <code className="rounded bg-slate-800 px-2 py-1 text-xs text-slate-300">{sent.folder}</code>
+      )}
+    </div>
+  )
+}
+
+/** How the report gets to the developer: GitHub (the default), privately, or only saved. */
+function SendMethod({
+  method,
+  onMethod,
+  contact,
+  onContact
+}: {
+  method: Method
+  onMethod: (m: Method) => void
+  contact: string
+  onContact: (v: string) => void
+}): React.JSX.Element {
+  const options: { id: Method; title: string; text: string }[] = [
+    {
+      id: 'github',
+      title: 'On GitHub (recommended)',
+      text: 'Public, so others with the same problem find it and you can follow the answer. Needs a free GitHub account.'
+    },
+    ...(feedbackAvailable()
+      ? [
+          {
+            id: 'private' as const,
+            title: 'Privately to the developer',
+            text: 'No account needed. Only the developer sees it. Add an e-mail address below if you want an answer.'
+          }
+        ]
+      : []),
+    {
+      id: 'save',
+      title: 'Only save it',
+      text: 'Keeps the report and its files in Documents › PCB TraceMill reports, to send later or by other means.'
+    }
+  ]
+  return (
+    <div className="flex flex-col gap-2" data-testid="report-method">
+      <div className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+        How do you want to send it?
+      </div>
+      <div className={`grid gap-2 ${options.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+        {options.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            onClick={() => onMethod(o.id)}
+            data-testid={`report-method-${o.id}`}
+            aria-pressed={method === o.id}
+            className={`rounded-lg border p-2.5 text-left transition-colors ${
+              method === o.id
+                ? 'border-sky-500 bg-sky-500/15'
+                : 'border-slate-700 bg-slate-800/40 hover:border-slate-500'
+            }`}
+          >
+            <div className="text-xs font-semibold text-slate-100">{o.title}</div>
+            <div className="mt-1 text-[11px] leading-snug text-slate-400">{o.text}</div>
+          </button>
+        ))}
+      </div>
+      {method === 'private' && (
+        <TextField
+          label="Your e-mail, only if you want an answer (optional)"
+          value={contact}
+          onChange={onContact}
+          placeholder="Leave empty to stay anonymous"
+        />
+      )}
+      <p className="text-[11px] leading-relaxed text-slate-400">
+        Nothing leaves your computer before you press the button below. The report holds no names or folder
+        paths.
+      </p>
     </div>
   )
 }

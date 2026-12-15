@@ -51,6 +51,8 @@ export interface UiState {
   helpTopic: string | null
   /** Help → Report a Problem window. */
   reportOpen: boolean
+  /** An error message the report starts with (opened from an error toast). */
+  reportPrefill: string | null
   importing: boolean
   skippedFiles: { name: string; reason: string }[]
   toasts: Toast[]
@@ -117,6 +119,7 @@ export const useUi = create<UiState>()((set) => ({
   helpOpen: false,
   helpTopic: null,
   reportOpen: false,
+  reportPrefill: null,
   importing: false,
   skippedFiles: [],
   toasts: [],

@@ -77,6 +77,11 @@ export interface TraceMillApi {
   /** Saves the report files into a new folder under Documents; returns the folder. */
   reportSave(req: ReportSaveRequest): Promise<string>
   reportCopy(text: string): Promise<void>
+  /** Sends usage data or a private report to the receiver (D-048). */
+  feedbackSend(
+    kind: 'usage' | 'feedback',
+    payload: unknown
+  ): Promise<{ ok: boolean; id?: string; error?: string }>
   /** Opens the GitHub issue page and/or the report folder. */
   reportOpen(req: { url?: string; folder?: string }): Promise<void>
   platform: string
@@ -110,6 +115,8 @@ export interface MenuState {
   units: 'mm' | 'inch'
   /** Settings -> Advanced: allow skipping parts of a step. */
   advancedSkip: boolean
+  /** Settings -> Send anonymous usage data (D-048). */
+  usageData?: boolean
 }
 
 export type MenuCommand =
@@ -123,6 +130,7 @@ export type MenuCommand =
   | 'about'
   | 'check-updates'
   | 'report-problem'
+  | 'toggle-usage-data'
   | 'new-project'
   | 'open-project'
   | 'save-project'

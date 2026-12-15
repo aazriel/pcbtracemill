@@ -222,3 +222,19 @@ look at in a browser: PNG/JPEG checked by content and re-encoded (no EXIF such a
 plain text checked byte by byte and uploaded as `.txt`. Programs, archives, PDF, Office and SVG files
 are refused. The G-code files are added by default; the project (with the board files) only when the
 user ticks it. Home-folder paths are removed from everything (`scrubPaths`).
+
+## D-048 Anonymous usage data, check-ins and private reports
+
+To learn which machines and control programs people use, the app asks once (not on top of the tour or
+the restore question) whether it may send anonymous usage data; the answer can be changed in Settings.
+With consent it sends at most once a day per machine: app version, OS, built-in machine id or "custom"
+(custom names are never sent), control program, machine kind, work area rounded to 10 mm, design program,
+units and a random install id. After the second saved G-code, and then at most once a month, a small card
+asks whether everything works: "Yes" can send an optional comment, "Something is wrong" opens the report
+window, "Ask me later" waits 7 days, "Don't ask again" stops it. The report window offers GitHub (default,
+public), privately to the developer (no account, optional e-mail for an answer) or only saving it.
+Everything goes to a Cloudflare Worker (`services/feedback`): the app's main process and the worker both
+validate with `src/core/feedback`, so only known fields and real pictures / plain text pass. The worker
+stores no IP address (used only for rate limiting), keeps usage 400 days and reports 365 days, and serves
+files only as downloads to the maintainer. While `FEEDBACK_URL` (`src/shared/feedback.ts`) is empty none of
+this runs. Setting it must come with the privacy policy update (site/privacy.html).

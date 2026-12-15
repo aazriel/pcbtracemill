@@ -1,3 +1,4 @@
+import { noteExport } from '@renderer/feedback/feedback'
 import { useMemo, useState } from 'react'
 import {
   Crosshair,
@@ -156,6 +157,7 @@ export function FilesTable({
   const saveAll = async (): Promise<void> => {
     const r = await saveMany(files.map((f) => ({ name: f.file.name, text: f.text })))
     if (r === null) return
+    void noteExport()
     saved(
       typeof r === 'string'
         ? `Saved ${files.length} file${files.length === 1 ? '' : 's'} to ${r}`
@@ -164,6 +166,7 @@ export function FilesTable({
   }
   const saveSingle = async (f: ExportFile): Promise<void> => {
     const r = await saveOne(f.file.name, f.text)
+    if (r) void noteExport()
     if (r) saved(typeof r === 'string' ? `Saved ${r}` : `Downloading ${f.file.name}…`)
   }
 

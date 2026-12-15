@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { registerIpc } from './ipc'
 import { registerUpdateIpc } from './updates'
 import { registerReportIpc } from './report'
+import { registerFeedbackIpc } from './feedback'
 import { buildMenu } from './menu'
 
 // Automated tests and screenshots run with their own profile so they never touch the user's settings
@@ -39,6 +40,7 @@ app.whenReady().then(() => {
   registerIpc()
   registerUpdateIpc()
   registerReportIpc()
+  registerFeedbackIpc()
   buildMenu()
   createWindow()
   app.on('activate', () => {

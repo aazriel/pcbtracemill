@@ -32,6 +32,7 @@ const api: TraceMillApi & { pathForFile(f: File): string } = {
   reportSave: (req) => ipcRenderer.invoke('report:save', req),
   reportCopy: (text) => ipcRenderer.invoke('report:copy', text),
   reportOpen: (req) => ipcRenderer.invoke('report:open', req),
+  feedbackSend: (kind, payload) => ipcRenderer.invoke('feedback:send', kind, payload),
   pathForFile: (f: File) => webUtils.getPathForFile(f),
   platform: process.platform
 }

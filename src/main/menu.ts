@@ -1,5 +1,6 @@
 import { Menu, BrowserWindow, app, ipcMain, type MenuItemConstructorOptions } from 'electron'
 import type { MenuCommand, MenuState } from '../shared/ipc-types'
+import { FEEDBACK_URL } from '../shared/feedback'
 
 /**
  * Sends a menu command to the app window. Not only to the focused window: Electron can report none
@@ -104,7 +105,19 @@ export function buildMenu(): void {
           type: 'checkbox',
           checked: state.advancedSkip,
           click: () => send('toggle-advanced-skip')
-        }
+        },
+        ...(FEEDBACK_URL
+          ? ([
+              { type: 'separator' },
+              { label: 'Privacy', enabled: false },
+              {
+                label: 'Send anonymous usage data (machine type, app version)',
+                type: 'checkbox',
+                checked: !!state.usageData,
+                click: () => send('toggle-usage-data')
+              }
+            ] satisfies MenuItemConstructorOptions[])
+          : [])
       ]
     },
     { role: 'windowMenu' },
@@ -126,11 +139,18 @@ export function buildMenu(): void {
 
 /** The renderer reports what the menu should show; the menu is rebuilt when it changes. */
 ipcMain.on('menu:state', (_e, next: MenuState) => {
-  if (next?.eda === state.eda && next?.units === state.units) return
+  if (
+    next?.eda === state.eda &&
+    next?.units === state.units &&
+    !!next?.advancedSkip === state.advancedSkip &&
+    !!next?.usageData === !!state.usageData
+  )
+    return
   state = {
     eda: next?.eda ?? null,
     units: next?.units === 'inch' ? 'inch' : 'mm',
-    advancedSkip: !!next?.advancedSkip
+    advancedSkip: !!next?.advancedSkip,
+    usageData: !!next?.usageData
   }
   buildMenu()
 })

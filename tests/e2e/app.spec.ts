@@ -8,6 +8,7 @@ interface TmUiState {
   generating: boolean
   camStale: boolean
   set(patch: { stage: string }): void
+  toast(level: string, message: string): void
 }
 declare global {
   interface Window {
@@ -116,9 +117,20 @@ test('full workflow: import → manufacture → simulate → export', async () =
   await page.getByText('See exactly what will be sent').click()
   await expect(page.getByTestId('report-preview')).toContainText('Machine in the app')
   await expect(page.getByTestId('report-preview')).toContainText('"postProcessor": "mach3"')
+  // GitHub is the default way to send; saving (and, with the receiver, private sending) are offered
+  await expect(page.getByTestId('report-method-github')).toHaveAttribute('aria-pressed', 'true')
+  await page.getByTestId('report-method-save').click()
+  await expect(page.getByTestId('report-send')).toHaveText(/Save the report/)
+  await page.getByTestId('report-method-github').click()
   await page.screenshot({ path: join(shots, '7-report.png') })
   await page.keyboard.press('Escape')
   await expect(page.getByTestId('report-dialog')).toHaveCount(0)
+
+  // an error message offers to report it, and the report starts with the message
+  await page.evaluate(() => window.__tm!.ui.getState().toast('error', 'Test error for the report'))
+  await page.getByTestId('toast-report').click()
+  await expect(page.getByLabel('What happened?')).toHaveValue(/Test error for the report/)
+  await page.keyboard.press('Escape')
 })
 
 test('undo / redo restores a deleted layer', async () => {
