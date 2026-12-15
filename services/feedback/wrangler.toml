@@ -3,6 +3,7 @@ name = "pcbtracemill-feedback"
 main = "src/worker.ts"
 compatibility_date = "2026-12-01"
 workers_dev = true
+preview_urls = false
 
 # no request logs: reports and usage data are not copied into Cloudflare's logs
 [observability]
@@ -14,11 +15,11 @@ crons = ["17 3 * * *"]
 [[d1_databases]]
 binding = "DB"
 database_name = "pcbtracemill-usage"
-database_id = "REPLACE_WITH_D1_ID"
+database_id = "2dfe4202-c573-409f-8da3-d54b4f0a52fd"
 
 [[kv_namespaces]]
 binding = "REPORTS"
-id = "REPLACE_WITH_KV_ID"
+id = "0de706e182cc4297abb14e9ee565a0d2"
 
 # at most 20 requests a minute from one address (the address itself is never stored)
 [[ratelimits]]

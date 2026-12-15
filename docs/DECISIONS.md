@@ -237,7 +237,8 @@ Everything goes to a Cloudflare Worker (`services/feedback`): the app's main pro
 validate with `src/core/feedback`, so only known fields and real pictures / plain text pass. The worker
 stores no IP address (used only for rate limiting), keeps usage 400 days and reports 365 days, and serves
 files only as downloads to the maintainer. While `FEEDBACK_URL` (`src/shared/feedback.ts`) is empty none of
-this runs. Setting it must come with the privacy policy update (site/privacy.html).
+this runs. It is set to https://pcbtracemill-feedback.pcbtracemill.workers.dev (deployed 2026-12-15, privacy
+policy updated the same day); any change to what is sent must update site/privacy.html too.
 
 ## D-049 Drill depth includes the drill point
 

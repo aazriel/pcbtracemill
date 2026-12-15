@@ -29,11 +29,12 @@
   <main id="main" class="section">
     <article class="wrap narrow prose legal">
       <h1>Privacy policy</h1>
-      <p class="updated">Last updated: 24 November 2026</p>
+      <p class="updated">Last updated: 15 December 2026</p>
       <p>
-        <b>In short:</b> this website and the PCB TraceMill app do not use cookies, analytics, advertising or
-        tracking, and do not ask you for an account or any personal details. Your PCB files never leave your
-        computer. A few things on the site are provided by other services, which are listed below.
+        <b>In short:</b> this website and the PCB TraceMill app do not use cookies, advertising or tracking, and
+        do not ask you for an account or any personal details. Your PCB files never leave your computer unless
+        you attach them to a report yourself. The app only sends anonymous usage facts if you agree, and only
+        sends a report when you press Send. A few things are provided by other services, which are listed below.
       </p>
       <p>
         This policy is written to meet common privacy laws, including the EU / UK General Data Protection
@@ -89,13 +90,42 @@
           Check for Updates…). No personal data and no file content is sent; GitHub sees your IP address as with
           any web request.
         </li>
-        <li>The app has no analytics, crash reporting or telemetry.</li>
+        <li>
+          <b>Anonymous usage data – only if you agree.</b> When you first start the app it asks whether it may
+          send a few anonymous facts, at most once a day: the app version, Windows / macOS / Linux, the kind of
+          machine (a built-in machine name, or just "custom"), its control program, its work area rounded to
+          10 mm, the design program you chose, mm or inch, and a random number made on your computer so that one
+          computer is counted once. It never sends your name, files, boards, G-code, folder names or the names you
+          gave your machines. You can switch it off at any time in Settings → Send anonymous usage data. The
+          legal basis is your consent.
+        </li>
+        <li>
+          <b>"Is everything working?"</b> Now and then, after you saved G-code, the app asks how it went. If you
+          answer "Yes" and press Send, your answer and any comment you typed are sent anonymously.
+        </li>
+        <li>
+          <b>Problem reports.</b> Help → Report a Problem lets you send a report on GitHub (public, see "Bug
+          reports" above), privately to the developer, or only save it on your computer. A private report holds
+          what you wrote, the app's settings (machine, material, tools, steps, warnings – no folder paths), the
+          files you chose to add (pictures and text files only) and, only if you type it, an e-mail address for an
+          answer. Nothing is sent before you press Send.
+        </li>
+        <li>
+          <b>Where it goes and for how long.</b> Usage data and private reports are received by a small service
+          of this project that runs on Cloudflare Workers (Cloudflare, Inc., which processes the data on our
+          behalf; see the
+          <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare privacy policy</a>).
+          Your IP address is only used to limit the number of messages and is not stored. Usage data is deleted
+          after 400 days, private reports after 365 days or sooner when they are dealt with. Only the developer
+          can read them, and they are never sold or shared.
+        </li>
+        <li>The app has no advertising, crash reporting or hidden tracking.</li>
       </ul>
 
       <h2>Your rights</h2>
       <p>
         You may ask to see, correct or delete personal data we hold about you (in practice: donor details from
-        Ko-fi), as privacy laws such as the GDPR provide. You may also complain to your local data protection
+        Ko-fi, or a private report with your e-mail address), as privacy laws such as the GDPR provide. You may also complain to your local data protection
         authority. Contact us through the
         <a href="https://github.com/aazriel/pcbtracemill/issues/new?title=Privacy%3A%20" rel="noopener">privacy contact form</a>
         (if your request includes private details, ask us there for a private way to reach us).

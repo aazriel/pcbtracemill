@@ -1,0 +1,11 @@
+{
+  "name": "pcbtracemill-feedback",
+  "private": true,
+  "description": "PCB TraceMill feedback receiver (Cloudflare Worker, D-048)",
+  "scripts": {
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

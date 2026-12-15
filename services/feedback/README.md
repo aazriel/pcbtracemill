@@ -14,7 +14,7 @@ deleted after 400 days, reports after 365 days. See docs/DECISIONS.md D-048.
 
 ```sh
 cd services/feedback
-npx wrangler login
+npx wrangler login --device --scopes account:read user:read workers:write workers_scripts:write workers_kv:write d1:write
 npx wrangler d1 create pcbtracemill-usage        # put the id into wrangler.toml
 npx wrangler kv namespace create REPORTS         # put the id into wrangler.toml
 npx wrangler d1 execute pcbtracemill-usage --remote --file schema.sql
@@ -22,7 +22,8 @@ npx wrangler secret put ADMIN_TOKEN              # a long random string, kept pr
 npx wrangler deploy
 ```
 
-Then put the worker address into `src/shared/feedback.ts` (`FEEDBACK_URL`).
+Then put the worker address into `src/shared/feedback.ts` (`FEEDBACK_URL`). Live at
+https://pcbtracemill-feedback.pcbtracemill.workers.dev. Run wrangler with `WRANGLER_SEND_METRICS=false`.
 
 ## Read
 

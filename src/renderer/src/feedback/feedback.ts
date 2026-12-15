@@ -24,6 +24,14 @@ export const useFeedback = create<FeedbackUi>()(() => ({
   checkInOpen: false
 }))
 
+// test / automation hook (like window.__tm): open the questions without waiting for their moment
+declare global {
+  interface Window {
+    __tmFeedback?: typeof useFeedback
+  }
+}
+window.__tmFeedback = useFeedback
+
 const api = (): NonNullable<typeof window.tracemill> | null => window.tracemill ?? null
 
 async function installId(): Promise<string> {
