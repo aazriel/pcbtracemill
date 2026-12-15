@@ -21,6 +21,7 @@ import {
   type ToolPickContext
 } from '@core/cam'
 import { effectiveCutWidth } from '@core/tools'
+import { depthLevels } from '@core/toolpath'
 import { useProject } from '@renderer/store/project'
 import { useUi } from '@renderer/store/ui'
 import { useLayersWithParsed } from '@renderer/store/controller'
@@ -486,6 +487,12 @@ export function ResultsSection({
   manual?: boolean
 }): React.JSX.Element {
   const generating = useUi((s) => s.generating)
+  const tool = useProject((s) => s.tools.find((t) => t.id === draft.toolId))
+  // D-050: say when every groove is cut more than once (depth deeper than the bit's step-down)
+  const levels =
+    tool && (draft.kind === 'isolate' || draft.kind === 'engrave') && draft.cutDepth > 0
+      ? depthLevels(draft.cutDepth, tool.feeds.stepDown).length
+      : 1
   if (!draft.enabled)
     return (
       <p className="text-xs text-slate-400">
@@ -544,6 +551,13 @@ export function ResultsSection({
           </div>
         ))}
       </div>
+      {levels > 1 && tool && (
+        <p className="text-[11px] text-amber-300" data-testid="step-depth-levels">
+          Each groove is cut {levels} times: {draft.cutDepth} mm deep in steps of {tool.feeds.stepDown} mm
+          (the bit&rsquo;s <em>Step down</em>), lifting between them. On fine boards (SSOP, 0.5 mm pitch) a
+          depth up to {tool.feeds.stepDown} mm cuts each groove once and is gentler on thin traces.
+        </p>
+      )}
       {pending ? (
         <p className="text-[11px] text-slate-500">
           {manual

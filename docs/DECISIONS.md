@@ -250,3 +250,13 @@ Choosing another drill in a step moves the depth along while it is still at the 
 Saved projects keep their depth: a drill step whose point does not leave the board gets a warning with the
 exit width and the depth to use. The spoilboard warning for drills starts 1.5 mm below the point instead
 of below the board.
+
+## D-050 Open grooves: lift between depth levels
+
+Issue #4: on a fine-pitch (SSOP20) board each groove was cut three times, forward and back. Open paths
+(the middle grooves of smart clearance, clipped or skipped pieces, engraving) that need more than one depth
+level used to feed back to the start inside the groove at the previous depth, which rubbed the walls and
+tore thin traces off. Now the tool retracts to safe Z after each level, rapids back to the start (above the
+board, D-014), rapids to the approach height and plunges to the next level, so every level is cut once and
+in the same direction (D-013). The step's Results say when every groove is cut more than once (depth deeper
+than the bit's Step down) and that a depth up to the step-down cuts each groove once.

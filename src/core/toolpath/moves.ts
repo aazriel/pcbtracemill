@@ -114,18 +114,20 @@ export function closedLoopSegment(
 }
 
 /**
- * Cut an open polyline at each depth level. Between levels the tool feeds back to the start inside
- * the already-cut kerf (no material) so every cutting pass keeps the same direction.
+ * Cut an open polyline at each depth level, every level in the same direction (D-013). Between levels
+ * the tool lifts and goes back to the start above the board (D-050): feeding back inside the groove
+ * rubbed its walls, and on fine pitches (SSOP) the extra trips tore thin traces off.
  */
 export function openPathSegment(path: Path, depths: number[], ctx: CutContext): ToolpathSegment {
   const moves: Move[] = []
   const p0 = path[0]
-  moves.push({ kind: 'rapid', x: p0.x, y: p0.y, z: ctx.safeZ })
-  moves.push({ kind: 'rapid', x: p0.x, y: p0.y, z: ctx.approachZ })
   depths.forEach((z, k) => {
-    if (k > 0)
-      for (let i = path.length - 2; i >= 0; i--)
-        moves.push({ kind: 'feed', x: path[i].x, y: path[i].y, z: depths[k - 1], feed: ctx.feedXY })
+    if (k > 0) {
+      const pe = path[path.length - 1]
+      moves.push({ kind: 'retract', x: pe.x, y: pe.y, z: ctx.safeZ })
+    }
+    moves.push({ kind: 'rapid', x: p0.x, y: p0.y, z: ctx.safeZ })
+    moves.push({ kind: 'rapid', x: p0.x, y: p0.y, z: ctx.approachZ })
     moves.push({ kind: 'plunge', x: p0.x, y: p0.y, z, feed: ctx.feedZ })
     for (let i = 1; i < path.length; i++)
       moves.push({ kind: 'feed', x: path[i].x, y: path[i].y, z, feed: ctx.feedXY })
