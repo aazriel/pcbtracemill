@@ -16,6 +16,16 @@ export function effectiveCutWidth(tool: Tool, depth: number): number {
 }
 
 /**
+ * Length of a drill's cone-shaped point (D-049): the hole only has its full diameter this far above
+ * the tip. 0 for other tools. Unknown point angles count as the common 118°.
+ */
+export function drillPointLength(tool: Pick<Tool, 'type' | 'geometry'>): number {
+  if (tool.type !== 'drill') return 0
+  const half = ((tool.geometry.pointAngle ?? 118) * Math.PI) / 360
+  return tool.geometry.diameter / 2 / Math.tan(half)
+}
+
+/**
  * Radius of the tool profile at height `h` above the tool tip (used by the simulator).
  * Returns the cutter radius that removes material at that height.
  */

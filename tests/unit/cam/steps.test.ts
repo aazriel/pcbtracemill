@@ -93,6 +93,37 @@ describe('createStep defaults', () => {
   })
 })
 
+describe('drill depth includes the drill point (D-049, issue #3)', () => {
+  const drill = (id: string) =>
+    createStep('drill', { id: 'd', layerIds: ['drl'], toolId: id, tool: tool(id), material })
+  const general = (s: CamStep) => validateStep(s, ctx).issues.filter((i) => i.section === 'general')
+
+  it('big drills go deeper, so the full hole comes out at the bottom', () => {
+    expect(drill('starter-drill-3.0').cutDepth).toBeCloseTo(2.5, 2) // 130° point: 0.70 mm long
+    expect(drill('starter-drill-2.0').cutDepth).toBeCloseTo(2.27, 2)
+    // the reporter's example: 3 mm, 118° → 1.6 + 0.9 + 0.2
+    const d118 = {
+      ...tool('starter-drill-3.0'),
+      geometry: { ...tool('starter-drill-3.0').geometry, pointAngle: 118 }
+    }
+    expect(createStep('drill', { id: 'd', tool: d118, material }).cutDepth).toBeCloseTo(2.71, 2)
+  })
+
+  it('small drills keep thickness + 0.3 mm', () => {
+    expect(drill('starter-drill-0.3').cutDepth).toBeCloseTo(1.9)
+    expect(drill('starter-drill-0.4').cutDepth).toBeCloseTo(1.9)
+  })
+
+  it('warns when the point stays in the board, not at the new depth', () => {
+    const shallow = { ...drill('starter-drill-3.0'), cutDepth: 1.9 }
+    const w = general(shallow).find((i) => /point is 0\.7 mm long/.test(i.message))
+    expect(w?.level).toBe('warning')
+    expect(w?.message).toMatch(/only 1\.29 mm wide.*Use about 2\.5 mm/)
+    expect(general(drill('starter-drill-3.0'))).toEqual([])
+    expect(general({ ...drill('starter-drill-0.8'), cutDepth: 1.9 })).toEqual([])
+  })
+})
+
 describe('validateStep', () => {
   const iso = () =>
     createStep('isolate', { id: 'i', layerIds: ['top'], toolId: 'starter-vbit-30-0.1', material })

@@ -201,9 +201,18 @@ export function ToolSection({ draft, update }: SectionProps): React.JSX.Element 
       useUi.getState().toast('error', allowed.message)
       return
     }
+    const material = useProject.getState().material
+    const old = tools.find((x) => x.id === draft.toolId)
     update((d) => ({
       ...d,
       toolId: id,
+      // a drill depth still at the old drill's suggestion follows the new drill's point (D-049)
+      cutDepth:
+        d.kind === 'drill' &&
+        material &&
+        Math.abs(d.cutDepth - defaultCutDepth('drill', material, old)) < 1e-6
+          ? defaultCutDepth('drill', material, t)
+          : d.cutDepth,
       // the pass overlap follows the tool type (V-bit 50 %, flat 15 %)
       params: {
         ...d.params,
@@ -304,7 +313,7 @@ export function GeneralSection({ draft, update, issues }: SectionProps): React.J
     ? null
     : draft.kind === 'isolate' && tool && clearance !== undefined
       ? planIsolation(tool, clearance, material).cutDepth
-      : defaultCutDepth(draft.kind, material)
+      : defaultCutDepth(draft.kind, material, tool)
   const depthErr = firstIssue(issues, /depth|thickness/i, 'error')
   const depthWarn = firstIssue(issues, /depth|deep|spoilboard/i, 'warning')
   const safeErr = firstIssue(issues, /safe z/i, 'error')

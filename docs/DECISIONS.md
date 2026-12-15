@@ -49,7 +49,7 @@ Priority: X2 `FileFunction` (0.99) > EDA naming tables (the user's chosen EDA fi
 | Isolate traces | V-bit (preferred), flat, ball | copper |
 | Alignment pins | drill (preferred), flat | none |
 
-Corn bits are excluded from clearing: their teeth leave a rough floor and cut into the fibreglass. Default depths: isolation/clear `max(0.1, 2×copper+0.02)`; cutout thickness+0.1; drill thickness+0.3; hole mill thickness+0.2; alignment thickness+2 (pins sit in the spoilboard).
+Corn bits are excluded from clearing: their teeth leave a rough floor and cut into the fibreglass. Default depths: isolation/clear `max(0.1, 2×copper+0.02)`; cutout thickness+0.1; drill thickness + drill point + 0.2, at least thickness+0.3 (D-049); hole mill thickness+0.2; alignment thickness+2 (pins sit in the spoilboard).
 
 ## D-010 Recipe order
 Alignment pins → first side (isolate, drills smallest→largest, hole milling) → flip → second-side isolation → cutout last. Pins first so the spoilboard holes fix the flip position; drilling after isolation so the V-bit doesn't catch burrs, and before the flip so the second isolation pass cleans burrs. A design with copper on both sides switches the material to double-sided + alignment pins automatically (the user is told).
@@ -238,3 +238,15 @@ validate with `src/core/feedback`, so only known fields and real pictures / plai
 stores no IP address (used only for rate limiting), keeps usage 400 days and reports 365 days, and serves
 files only as downloads to the maintainer. While `FEEDBACK_URL` (`src/shared/feedback.ts`) is empty none of
 this runs. Setting it must come with the privacy policy update (site/privacy.html).
+
+## D-049 Drill depth includes the drill point
+
+Issue #3: a drill's point is a cone, so the hole only has its full diameter `(d/2) / tan(pointAngle/2)`
+above the tip (0.70 mm for a 3 mm 130° drill, 0.90 mm at 118°). With the old default of thickness + 0.3 mm,
+2–3 mm holes came out about 1.3 mm wide at the bottom. The suggested depth of a drill step is now
+thickness + point length + 0.2 mm, at least thickness + 0.3 mm, rounded up to 0.01 mm (unknown point angles
+count as 118°). Small drills keep 1.9 mm on a 1.6 mm board; a 1 mm drill gets 2.04 mm, 3 mm gets 2.5 mm.
+Choosing another drill in a step moves the depth along while it is still at the old drill's suggestion.
+Saved projects keep their depth: a drill step whose point does not leave the board gets a warning with the
+exit width and the depth to use. The spoilboard warning for drills starts 1.5 mm below the point instead
+of below the board.

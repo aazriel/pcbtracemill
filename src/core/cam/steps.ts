@@ -18,6 +18,7 @@ import type {
 import { cutoutTabCount } from '../model/types'
 import { TOOL_TYPE_INFO, validateTool } from '../tools'
 import { defaultOverlap } from './isolationPlan'
+import { drillPointLength } from '../tools/geometry'
 
 export interface StepKindInfo {
   label: string
@@ -122,9 +123,17 @@ export function defaultCopperDepth(copperThickness: number): number {
 }
 
 /** Default final depth for a step kind, given the material. */
+/** Below the board, a drill goes this much deeper than its point (D-049). */
+export const DRILL_EXIT_MARGIN = 0.2
+
+/**
+ * Suggested cut depth. For drilling, the drill's point must come out of the bottom completely, or the
+ * hole is narrower there (D-049): thickness + point length + margin, at least thickness + 0.3 mm.
+ */
 export function defaultCutDepth(
   kind: StepKind,
-  material: Pick<Material, 'thickness' | 'copperThickness'>
+  material: Pick<Material, 'thickness' | 'copperThickness'>,
+  tool?: Pick<Tool, 'type' | 'geometry'> | null
 ): number {
   const t = material.thickness
   switch (kind) {
@@ -137,7 +146,11 @@ export function defaultCutDepth(
     case 'cutout':
       return round3(t + 0.1)
     case 'drill':
-      return round3(t + 0.3)
+      // rounded up to 0.01 mm, so the suggestion is easy to read and never too shallow
+      return (
+        Math.ceil(round3(t + Math.max(0.3, (tool ? drillPointLength(tool) : 0) + DRILL_EXIT_MARGIN)) * 100) /
+        100
+      )
     case 'holeMill':
       return round3(t + 0.2)
     case 'alignment':
@@ -176,7 +189,7 @@ export function createStep(kind: StepKind, opts: CreateStepOptions): CamStep {
     side,
     layerIds: [...(opts.layerIds ?? [])],
     toolId: opts.toolId ?? null,
-    cutDepth: defaultCutDepth(kind, opts.material ?? DEFAULT_MATERIAL_DIMS),
+    cutDepth: defaultCutDepth(kind, opts.material ?? DEFAULT_MATERIAL_DIMS, opts.tool),
     safeZ: null,
     params
   }
@@ -587,7 +600,18 @@ export function validateStep(step: CamStep, ctx: StepValidationContext): StepVal
         'error',
         `Depth ${fmt(depth)} mm is less than the board thickness (${fmt(t)} mm): holes would not go through.`
       )
-    if (step.kind !== 'alignment' && depth > t + 1.5)
+    // D-049: the drill point must leave the board, or the hole comes out narrower at the bottom
+    const point = step.kind === 'drill' && tool ? drillPointLength(tool) : 0
+    if (step.kind === 'drill' && tool && depth >= t && depth < t + point - 1e-3) {
+      const half = ((tool.geometry.pointAngle ?? 118) * Math.PI) / 360
+      const exit = Math.min(tool.geometry.diameter, 2 * (depth - t) * Math.tan(half))
+      add(
+        'general',
+        'warning',
+        `The ${fmt(tool.geometry.diameter)} mm drill's point is ${fmt(Math.round(point * 100) / 100)} mm long: at ${fmt(depth)} mm deep the hole is only ${fmt(Math.round(exit * 100) / 100)} mm wide where it comes out of the board. Use about ${fmt(defaultCutDepth('drill', material, tool))} mm.`
+      )
+    }
+    if (step.kind !== 'alignment' && depth > t + point + 1.5)
       add(
         'general',
         'warning',
