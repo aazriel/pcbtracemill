@@ -63,6 +63,17 @@ describe('machine catalogue and search', () => {
     expect(nomad.postProcessor).toBe('grbl')
     expect(nomad.workArea).toEqual({ x: 203, y: 203, z: 76 })
     expect(machineKind(nomad)).toBe('enclosed')
+    expect([nomad.spindleMin, nomad.spindleMax]).toEqual([9000, 24000])
+  })
+  it('uses the makers’ published sizes (checked 2026-12)', () => {
+    const area = (id: string): number[] => {
+      const w = MACHINE_PRESETS.find((m) => m.id === id)!.workArea
+      return [w.x, w.y, w.z]
+    }
+    expect(area('cat-genmitsu-3018-prover-v2')).toEqual([290, 180, 40])
+    expect(area('preset-sienci-longmill-mk2')).toEqual([820, 868, 120])
+    expect(area('cat-openbuilds-lead-1010')).toEqual([730, 810, 100])
+    expect(area('cat-foxalien-masuter-pro')).toEqual([400, 400, 60])
   })
   it('finds machines by name, maker, nickname and control program', () => {
     expect(find('shapeoko')).toEqual(expect.arrayContaining(['preset-shapeoko-4', 'cat-shapeoko-4-xl']))
