@@ -32,14 +32,16 @@ const ENTRIES: CatalogEntry[] = [
     kind: 'desktop',
     workArea: { x: 300, y: 180, z: 45 },
     aliases: 'sainsmart genmitsu 3018 pro grbl candle',
-    about: 'Popular 3018 desktop kit with GRBL and a 775 spindle. Use Candle or UGS to send the file.'
+    about:
+      'Popular 3018 desktop kit with GRBL and a 775 spindle (about 9,000 RPM). Use Candle or UGS to send the file.',
+    override: { spindleMax: 9000 }
   },
   {
     id: 'cat-genmitsu-3018-prover-v2',
     name: 'SainSmart Genmitsu 3018-PROVer V2',
     base: 'preset-genmitsu-3018-prover',
     kind: 'desktop',
-    workArea: { x: 300, y: 180, z: 45 },
+    workArea: { x: 290, y: 180, z: 40 },
     aliases: 'sainsmart genmitsu 3018 prover v2 grbl candle ugs',
     about: 'Second version of the 3018-PROVer, GRBL with probe input. Use Candle or UGS.'
   },
@@ -48,9 +50,11 @@ const ENTRIES: CatalogEntry[] = [
     name: 'SainSmart Genmitsu 3020-PRO MAX',
     base: 'preset-genmitsu-3018-prover',
     kind: 'desktop',
-    workArea: { x: 300, y: 200, z: 78 },
+    workArea: { x: 300, y: 200, z: 72 },
     aliases: 'sainsmart genmitsu 3020 pro max grbl',
-    about: 'Sturdier desktop machine with GRBL. Use Candle, UGS or gSender.'
+    about:
+      'Sturdier desktop machine with GRBL and a 300 W, 12,000 RPM spindle. The V2 is a little larger (300 × 205 × 78 mm). Use Candle, UGS or gSender.',
+    override: { spindleMax: 12000 }
   },
   {
     id: 'cat-vevor-3018',
@@ -69,7 +73,7 @@ const ENTRIES: CatalogEntry[] = [
     workArea: { x: 203, y: 203, z: 76 },
     aliases: 'carbide3d nomad 3 carbide motion grbl enclosed',
     about: 'Enclosed desktop mill. Carbide Motion runs GRBL-style G-code.',
-    override: { spindleMin: 2000, spindleMax: 24000 }
+    override: { spindleMin: 9000, spindleMax: 24000 }
   },
   // ── larger GRBL routers
   {
@@ -88,14 +92,15 @@ const ENTRIES: CatalogEntry[] = [
     kind: 'router',
     workArea: { x: 400, y: 400, z: 78 },
     aliases: 'sainsmart genmitsu 4040 pro grbl',
-    about: 'Mid-size GRBL router. Use UGS, Candle or gSender.'
+    about: 'Mid-size GRBL router with a 775 spindle (about 9,000 RPM). Use UGS, Candle or gSender.',
+    override: { spindleMax: 9000 }
   },
   {
     id: 'cat-foxalien-masuter-pro',
     name: 'FoxAlien Masuter Pro',
     base: 'preset-genmitsu-3018-prover',
     kind: 'router',
-    workArea: { x: 400, y: 400, z: 55 },
+    workArea: { x: 400, y: 400, z: 60 },
     aliases: 'foxalien masuter pro 4040 grbl candle',
     about: 'GRBL desktop router with a 400 × 400 mm bed. Use Candle or UGS.'
   },
@@ -106,14 +111,16 @@ const ENTRIES: CatalogEntry[] = [
     kind: 'router',
     workArea: { x: 460, y: 460, z: 80 },
     aliases: 'two trees twotrees ttc450 grbl',
-    about: 'GRBL router with a 460 × 460 mm bed. Use Candle, UGS or LaserGRBL-style senders.'
+    about:
+      'GRBL router with a 460 × 460 mm bed and an 8,000 RPM 775 spindle. Use Candle, UGS or LaserGRBL-style senders.',
+    override: { spindleMax: 8000 }
   },
   {
     id: 'cat-sienci-longmill-12x30',
     name: 'Sienci LongMill MK2 (12×30)',
     base: 'preset-sienci-longmill-mk2',
     kind: 'router',
-    workArea: { x: 792, y: 345, z: 95 },
+    workArea: { x: 820, y: 368, z: 120 },
     aliases: 'sienci longmill mk2 12x30 gsender grbl',
     about: 'The short LongMill. gSender runs the GRBL file; router speed is set on its dial.'
   },
@@ -122,7 +129,7 @@ const ENTRIES: CatalogEntry[] = [
     name: 'Sienci LongMill MK2 (48×30)',
     base: 'preset-sienci-longmill-mk2',
     kind: 'router',
-    workArea: { x: 1260, y: 845, z: 95 },
+    workArea: { x: 1280, y: 868, z: 120 },
     aliases: 'sienci longmill mk2 48x30 gsender grbl',
     about: 'The long LongMill. gSender runs the GRBL file; router speed is set on its dial.'
   },
@@ -131,7 +138,7 @@ const ENTRIES: CatalogEntry[] = [
     name: 'Shapeoko 4 XL',
     base: 'preset-shapeoko-4',
     kind: 'router',
-    workArea: { x: 838, y: 444, z: 95 },
+    workArea: { x: 838, y: 444, z: 100 },
     aliases: 'carbide3d shapeoko 4 xl carbide motion grbl',
     about: 'Carbide Motion and other GRBL senders run the file. Router speed is set on its dial.'
   },
@@ -140,27 +147,28 @@ const ENTRIES: CatalogEntry[] = [
     name: 'Shapeoko 4 XXL',
     base: 'preset-shapeoko-4',
     kind: 'router',
-    workArea: { x: 838, y: 838, z: 95 },
+    workArea: { x: 838, y: 838, z: 100 },
     aliases: 'carbide3d shapeoko 4 xxl carbide motion grbl',
     about: 'Carbide Motion and other GRBL senders run the file. Router speed is set on its dial.'
   },
   {
     id: 'cat-xcarve',
-    name: 'Inventables X-Carve (1000 mm)',
+    name: 'Inventables X-Carve (2021 and later)',
     base: 'preset-shapeoko-4',
     kind: 'router',
-    workArea: { x: 750, y: 750, z: 65 },
-    aliases: 'inventables x-carve xcarve easel grbl ugs',
-    about: 'GRBL-based router. Send the file with UGS (or Easel’s G-code import).'
+    workArea: { x: 750, y: 750, z: 114 },
+    aliases: 'inventables x-carve xcarve 1000mm easel grbl ugs',
+    about:
+      'GRBL-based router. Send the file with UGS (or Easel’s G-code import). The older 1000 mm X-Carve (before 2021) cuts 800 × 800 × 65 mm.'
   },
   {
     id: 'cat-openbuilds-lead-1010',
     name: 'OpenBuilds LEAD 1010',
     base: 'preset-shapeoko-4',
     kind: 'router',
-    workArea: { x: 650, y: 730, z: 90 },
+    workArea: { x: 730, y: 810, z: 100 },
     aliases: 'openbuilds lead 1010 openbuilds control blackbox grbl',
-    about: 'GRBL router (BlackBox controller). Send the file with OpenBuilds CONTROL.'
+    about: 'GRBL / grblHAL router (BlackBox controller). Send the file with OpenBuilds CONTROL.'
   },
   // ── Mach3 routers
   {
